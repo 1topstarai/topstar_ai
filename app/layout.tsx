@@ -1,5 +1,7 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#203d32" };
 
 export const metadata: Metadata = {
   title: "topstar.ai — Your first job starts with your potential",
