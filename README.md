@@ -1,39 +1,58 @@
 # topstar.ai
 
-Privacy-first career platform for freshers and employers, delivered as a **ChatGPT App** (remote MCP server + MCP Apps UI) with a Next.js site for sign-up, OAuth consent, PayU checkout hand-off, privacy dashboard and admin. Production site: **https://topstar.ai**.
+Privacy-first career platform for freshers and employers, delivered as a **ChatGPT App** (remote MCP server + MCP Apps UI) with a Next.js site for sign-up, OAuth consent, PayU checkout hand-off, privacy dashboard and admin.
 
-> Status: code complete and verified locally (typecheck, lint, 94 automated tests, production build, bundle-secret scan, SQL migrations executed on a real Postgres engine). **Nothing here has been deployed, connected to a live Supabase project, charged through PayU, or published in ChatGPT.** See "What needs credentials" below.
+> **Repository status:** automated validation and local database tests have been developed, but repository documentation and feature branches are still being reconciled. A successful local build or GitHub CI run does not prove that the application is deployed, connected to live Supabase/PayU services, or published in ChatGPT. External integrations require separate staging validation.
 
-## Quick start
+## Development
+
 ```bash
-npm install
+npm ci
 cp .env.example .env.local      # fill in values (see docs/)
-npm run typecheck && npm run lint && npm test
-npm run build && npm run check:secrets
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run check:secrets
 npm run dev
 ```
-Apply `database/migrations/0001_schema.sql`, `0002_rls.sql`, `0003_fresher_profile_fields.sql`, then `database/seed.sql` to your Supabase project (docs/SUPABASE_SETUP.md).
 
-## Endpoints (production)
-| Purpose | URL |
+The same validation commands run in GitHub Actions for pull requests targeting `main` and pushes to `main`. CI does not require production credentials and does not perform a deployment.
+
+## Batch execution
+
+Repository updates are delivered sequentially as separate pull requests from fresh branches. Every batch must pass strict automated checks and review. Production deployment requires explicit approval.
+
+See [docs/BATCH_EXECUTION_PLAN.md](docs/BATCH_EXECUTION_PLAN.md) for the eight-batch roadmap, acceptance criteria, existing draft PR inventory, and known migration/payment integration conflicts.
+
+## Application endpoints
+
+The application is designed to expose these routes when deployed at its configured canonical origin:
+
+| Purpose | Path |
 |---|---|
-| Fresher MCP | https://topstar.ai/api/mcp/fresher |
-| Employer MCP | https://topstar.ai/api/mcp/employer |
-| Admin MCP | https://topstar.ai/api/mcp/admin |
-| OAuth server metadata | https://topstar.ai/.well-known/oauth-authorization-server |
-| Resource metadata | https://topstar.ai/.well-known/oauth-protected-resource/api/mcp/{fresher,employer,admin} |
-| OAuth authorize / token / register / revoke | https://topstar.ai/oauth/{authorize,token,register,revoke} |
-| PayU webhook | https://topstar.ai/api/payu/webhook |
-| GitHub OAuth callback | https://topstar.ai/api/github/callback |
-| Admin site | https://topstar.ai/admin |
+| Fresher MCP | `/api/mcp/fresher` |
+| Employer MCP | `/api/mcp/employer` |
+| Admin MCP | `/api/mcp/admin` |
+| OAuth server metadata | `/.well-known/oauth-authorization-server` |
+| PayU webhook | `/api/payu/webhook` |
+| GitHub OAuth callback | `/api/github/callback` |
+| Admin site | `/admin` |
 
-## Fresher profile
-Freshers create a structured, resume-free profile from a short set of fields: age and gender (optional), country/city, college, degree, CGPA, preferred role/language, internships and certifications. The form does not ask for a name, email or phone number; account email remains authentication-only. Age and gender are never included in employer discovery or the employer-share allow-list. College, degree, CGPA, internships and certifications remain private unless the candidate approves those exact fields for a specific employer. Anonymous discovery exposes only the existing explicitly enabled, limited professional fields.
+Do not treat these paths as proof of a live deployment. Verify the target environment and deployment status independently.
+
+## Fresher profile and privacy
+
+Freshers create a structured profile. Candidate visibility and employer disclosure are intended to be controlled by explicit privacy settings and request-specific consent. Protected fields must not be exposed merely because a candidate has registered, paid, or created a profile. Review the security and privacy batch acceptance criteria before enabling the corresponding production flows.
 
 ## Layout
-`app/` Next.js routes · `lib/` domain services (consent, payments, scoring, learning, github, auth) · `mcp/` tool definitions, server, widget · `database/` migrations + seed · `tests/` · `docs/`.
 
-## What needs credentials (not verifiable here)
-Supabase project, PayU merchant account (USD/international and recurring/SI enabled), GitHub OAuth app, AI provider key (optional; a deterministic template/rubric fallback is used without it), Vercel project, ChatGPT developer mode / app submission. Details in `docs/`.
+`app/` Next.js routes · `lib/` domain services (consent, payments, scoring, learning, GitHub, auth) · `mcp/` tool definitions, server, widget · `database/` migrations + seed · `tests/` · `docs/`.
 
-See `docs/ARCHITECTURE.md` for design and known limitations, and `docs/TESTING.md` for exactly what was and was not tested.
+## External services and release requirements
+
+Deployment requires separately configured and validated services, including Supabase, PayU merchant credentials, GitHub OAuth, the hosting project, and ChatGPT app configuration. Optional AI provider credentials enable external AI functionality. Keep provider credentials server-side and out of source control.
+
+Before applying database changes, review the complete ordered migration chain and validate it on staging. Existing feature branches contain conflicting migration numbers and differing payment assumptions; see the conflict register in [docs/BATCH_EXECUTION_PLAN.md](docs/BATCH_EXECUTION_PLAN.md). Do not apply migrations from an individual draft branch directly to production.
+
+See [docs/TESTING.md](docs/TESTING.md) for existing test coverage and its external-integration limitations, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design and known limitations.
