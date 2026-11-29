@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://openwidgets.github.io/topstar_ai/sitemap.xml
+Sitemap: https://1topstarai.github.io/topstar_ai/sitemap.xml
