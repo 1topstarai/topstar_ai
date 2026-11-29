@@ -25,8 +25,8 @@ button{font:inherit;font-size:12px;font-weight:650;padding:9px 14px;border-radiu
 button:hover{background:#f1f6eb;border-color:#b9cda8}
 button.primary{background:#244535;color:#fff;border-color:#244535}
 button.primary:hover{background:#315c45}
-button:focus-visible,input:focus-visible{outline:3px solid #a7c981;outline-offset:2px}
-input{font:inherit;font-size:14px;padding:13px 14px;border-radius:9px;border:1px solid #dce5d7;background:#fff;color:#20352a;width:100%;box-sizing:border-box}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a7c981;outline-offset:3px;border-radius:4px}\nbutton:disabled{cursor:not-allowed;opacity:.55}\n::selection{background:#dcebc9;color:#20352a}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+input,select,textarea{font:inherit;font-size:14px;padding:13px 14px;border-radius:9px;border:1px solid #dce5d7;background:#fff;color:#20352a;width:100%;box-sizing:border-box}
 input::placeholder{color:#9aa69a}
 .err{color:#b53e35;background:#fff0ee;padding:9px 11px;border-radius:8px}
 .bar{height:7px;background:#edf1e9;border-radius:9px;overflow:hidden}.bar>i{display:block;height:7px;background:#8eb75d;border-radius:9px}
