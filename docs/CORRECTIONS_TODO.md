@@ -121,6 +121,28 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 - The selected label is clear to users and matches the role description and Fresher access plan.
 - Internal role identifiers and authorization checks continue to work without accidental changes.
 
+## 7. Complete the paid-plan checkout journey after account creation
+
+- [ ] When a visitor selects **Get lifetime access** or **Get employer access** on the pricing page, preserve the selected plan through sign-up, email confirmation, and first sign-in.
+- [ ] After successful account creation and authentication, continue the user to the selected plan's checkout journey instead of sending them only to `/connect`.
+- [ ] Create or retrieve a valid, secure, single-use checkout link for the authenticated user and selected plan; do not accept client-supplied prices or trust an unverified plan selection.
+- [ ] Ensure Fresher and Employer plan selections remain distinct and the correct INR amount, plan term, and user identity are used.
+- [ ] Handle existing signed-in users who select a plan, as well as users who must confirm their email before signing in.
+- [ ] Show clear errors and recovery actions if checkout-link creation fails, the link expires, or the user already has active access.
+- [ ] Verify the complete journey from both pricing buttons through account creation/sign-in to the PayU hosted checkout, including production-mode URL selection, without making an unintended real charge.
+
+### Confirmed issue
+
+- The user reports that selecting **Get lifetime access** takes them to the create-account page.
+- The current production `app/auth/login/page.tsx` sends a successfully authenticated user to `/connect` by default and does not preserve the selected pricing plan for checkout.
+- The production pricing buttons link to `/auth/login?role=fresher` and `/auth/login?role=employer`, rather than directly to a plan-aware checkout flow.
+
+### Acceptance criteria
+
+- A visitor can select a plan, create and confirm an account, and continue to the correct checkout without having to find the pricing page again.
+- After sign-in, the user reaches the intended plan's secure checkout flow, not an unrelated Connect page.
+- Checkout amount and plan are determined and validated server-side, and no payment is activated until PayU's verified callback confirms success.
+
 ## Implementation status for consolidated pull request
 
 The requested code changes are included in the consolidated branch:
