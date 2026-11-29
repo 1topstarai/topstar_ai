@@ -32,8 +32,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="admin-sidebar-foot"><span className="admin-online-dot" /> Admin session active</div>
       </aside>
       <div className="admin-main">
+        <a className="skip-link admin-skip-link" href="#admin-main-content">Skip to admin content</a>
         <header className="admin-topbar"><div><span className="admin-breadcrumb">TOPSTAR /</span> ADMINISTRATION</div><div className="admin-user"><span className="admin-user-avatar">{(u.email ?? "A").slice(0,1).toUpperCase()}</span><span>{u.email}</span></div></header>
-        <main className="admin-content">{children}</main>
+        <main id="admin-main-content" tabIndex={-1} className="admin-content">{children}</main>
         <footer className="admin-footer">Private workspace · Admin actions are permission-checked and audit logged</footer>
       </div>
     </div>

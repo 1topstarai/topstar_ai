@@ -201,3 +201,24 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .admin-price-field input{padding-right:55px;font-size:16px;font-weight:700}
 .admin-plan-card .admin-submit{margin-top:auto}
 @media(max-width:680px){.admin-plan-grid{grid-template-columns:1fr}.admin-control-form fieldset{display:grid;gap:10px}.admin-stat-grid-compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Final admin accessibility and small-screen refinements */
+.admin-skip-link{color:#202a22}
+.admin-nav-link:focus-visible,.admin-brand:focus-visible,.admin-user a:focus-visible{outline:3px solid #b6dc82;outline-offset:3px}
+.admin-content:focus{outline:none}
+.admin-employer-controls{display:grid;gap:12px;min-width:min(100%,320px);max-width:420px}
+.admin-employer-controls .admin-job-actions{display:grid;justify-content:stretch;gap:9px;padding:12px;border:1px solid #edf0e9;border-radius:9px}
+.admin-employer-controls .admin-job-actions label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#667267}
+.admin-employer-controls .admin-job-actions input:not([type=checkbox]){width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid #dfe5da;border-radius:7px;background:#fbfcf9;color:#273329;font:inherit}
+.admin-employer-controls .admin-job-actions button{justify-self:start}
+.admin-review-form{width:min(100%,360px);padding:13px;border:1px solid #edf0e9;border-radius:9px;background:#fbfcf9}
+.admin-control-form textarea,.admin-control-form select{width:100%;min-height:42px;border:1px solid #dfe5da;border-radius:8px;background:#fbfcf9;padding:10px 11px;color:#273329;font:inherit;font-size:12px}
+.admin-control-form textarea{min-height:88px;resize:vertical}
+.admin-weight-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}
+.admin-weight-grid>.admin-footnote,.admin-weight-grid>.admin-confirm,.admin-weight-grid>.admin-submit{grid-column:1/-1}
+.admin-weight-grid label{min-width:0}
+.admin-job-row:focus-within{background:#fcfdf9}
+.admin-submit:focus-visible,.admin-job-actions button:focus-visible,.admin-control-form input:focus-visible,.admin-control-form textarea:focus-visible,.admin-control-form select:focus-visible{outline:3px solid #9abe70;outline-offset:2px}
+@media(max-width:680px){.admin-weight-grid{grid-template-columns:1fr}.admin-weight-grid>.admin-footnote,.admin-weight-grid>.admin-confirm,.admin-weight-grid>.admin-submit{grid-column:auto}.admin-employer-controls{width:100%;max-width:none}.admin-review-form{width:100%}.admin-topbar{gap:10px}.admin-nav{padding-bottom:4px;scrollbar-width:thin}.admin-nav-link{flex:none}}
+@media(prefers-reduced-motion:reduce){.admin-nav-link,.admin-submit,.admin-job-actions button{transition:none!important}}
