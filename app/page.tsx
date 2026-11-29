@@ -25,6 +25,7 @@ export default function Home() {
         <Brand />
         <nav className="nav-links" aria-label="Main navigation">
           <Link href="/explore">Explore</Link>
+          <Link href="/compare">Compare</Link>
           <a href="#how-it-works">How it works</a>
           <a href="#privacy">Privacy first</a>
           <Link href="/connect">ChatGPT app</Link>
@@ -91,7 +92,7 @@ export default function Home() {
         <div className="cta-star">✳</div>
       </section>
 
-      <footer className="site-footer"><Brand /><span>Make your next move count.</span><div><Link href="/privacy">Privacy</Link><Link href="/connect">Connect to ChatGPT</Link><Link href="/auth/login?role=employer">For employers</Link></div><small>© {new Date().getFullYear()} topstar.ai</small></footer>
+      <footer className="site-footer"><Brand /><span>Make your next move count.</span><div><Link href="/privacy">Privacy</Link><Link href="/compare">Compare platforms</Link><Link href="/connect">Connect to ChatGPT</Link><Link href="/auth/login?role=employer">For employers</Link></div><small>© {new Date().getFullYear()} topstar.ai</small></footer>
     </main>
     </>
   );
