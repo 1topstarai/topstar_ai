@@ -175,3 +175,29 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .skip-link{position:fixed;z-index:1000;top:10px;left:10px;transform:translateY(-160%);padding:11px 15px;background:#fff;border:2px solid var(--focus);border-radius:7px;color:var(--ink);font-size:12px;font-weight:800;box-shadow:var(--shadow-soft)}
 .skip-link:focus{transform:translateY(0)}
 #main-content:focus{outline:none}
+
+
+/* Admin management pages */
+.admin-control-form{display:grid;gap:16px;max-width:720px}
+.admin-control-form>label,.admin-price-field{display:grid;gap:7px;font-size:11px;font-weight:750;color:#586458}
+.admin-control-form input:not([type=checkbox]):not([type=radio]),.admin-price-field input{width:100%;min-height:42px;border:1px solid #dfe5da;border-radius:8px;background:#fbfcf9;padding:9px 11px;color:#273329;font:inherit}
+.admin-control-form fieldset{display:flex;flex-wrap:wrap;gap:12px 22px;border:0;padding:0;margin:0}
+.admin-control-form legend{font-size:11px;font-weight:750;color:#586458;margin-bottom:9px}
+.admin-choice,.admin-confirm{display:flex!important;align-items:flex-start;gap:8px;font-size:11px!important;font-weight:550!important;color:#687469!important}
+.admin-choice input,.admin-confirm input{accent-color:#678b45;margin:1px 0 0}
+.admin-submit{justify-self:start;border:1px solid #d8e5c6;border-radius:8px;background:#eaf2dd;color:#4c682f;padding:10px 15px;font-size:11px;font-weight:800;cursor:pointer}
+.admin-submit:hover{background:#dfebcd}
+.admin-notice{padding:15px 17px;border:1px solid #e5eadc;border-left:3px solid #9bbd70;border-radius:9px;background:#f1f5eb}
+.admin-notice strong{display:block;font-size:12px;color:#465d39;margin-bottom:5px}
+.admin-notice p{margin:0;font-size:11px;line-height:1.7;color:#687665}
+.admin-stat-grid-compact{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.admin-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-plan-card{display:flex;flex-direction:column;gap:13px;padding:23px;background:#fff;border:1px solid #e5e9e0;border-radius:13px}
+.admin-plan-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.admin-plan-card h2{font-size:20px;letter-spacing:-.6px;margin:3px 0 0}
+.admin-plan-card>p{font-size:12px;line-height:1.7;color:#7a8579;margin:0;min-height:40px}
+.admin-price-field{position:relative;margin-top:5px}
+.admin-price-field span{position:absolute;right:12px;bottom:12px;font-size:10px;color:#849084}
+.admin-price-field input{padding-right:55px;font-size:16px;font-weight:700}
+.admin-plan-card .admin-submit{margin-top:auto}
+@media(max-width:680px){.admin-plan-grid{grid-template-columns:1fr}.admin-control-form fieldset{display:grid;gap:10px}.admin-stat-grid-compact{grid-template-columns:repeat(2,minmax(0,1fr))}}
