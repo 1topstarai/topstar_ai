@@ -24,6 +24,7 @@ export default function Home() {
       <header className="top-nav">
         <Brand />
         <nav className="nav-links" aria-label="Main navigation">
+          <Link href="/explore">Explore</Link>
           <a href="#how-it-works">How it works</a>
           <a href="#privacy">Privacy first</a>
           <Link href="/connect">ChatGPT app</Link>
