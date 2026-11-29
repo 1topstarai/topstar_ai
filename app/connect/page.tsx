@@ -54,7 +54,7 @@ export default async function Connect() {
   ];
   return (
     <main className="page-frame">
-      <div className="page-topline"><Link href="/" className="brand" aria-label="topstar.ai home"><span className="brand-mark">t<span>✳</span></span><span>topstar<span className="brand-dot">.</span>ai</span></Link>{user?.roles.includes("fresher") ? <Link href="/profile" className="page-back">My Profile ↗</Link> : !user ? <Link href="/auth/login" className="page-back">Sign in / create account ↗</Link> : null}</div>
+      <div className="page-topline"><Link href="/" className="brand" aria-label="topstar.ai home"><span className="brand-mark">t<span>✳</span></span><span>topstar<span className="brand-dot">.</span>ai</span></Link>{user?.roles.includes("fresher") ? <Link href="/dashboard/fresher" className="page-back">Fresher dashboard ↗</Link> : user?.roles.includes("employer") ? <Link href="/dashboard/employer" className="page-back">Employer dashboard ↗</Link> : !user ? <Link href="/auth/login" className="page-back">Sign in / create account ↗</Link> : null}</div>
       <header className="page-intro"><div className="page-kicker">A CAREER COMPANION INSIDE CHATGPT</div><h1>Connect to ChatGPT</h1><p>Set up your topstar.ai connection with account-specific authorization. Your payment and your sign-in are separate steps—neither requires sharing a permanent secret.</p></header>
       <section className="page-steps" aria-label="Connection steps">{steps.map(([title, detail]) => <article className="page-step" key={title}><h2>{title}</h2><p>{detail}</p></article>)}</section>
       <section className="page-panel" style={{ marginTop: 16 }}>
