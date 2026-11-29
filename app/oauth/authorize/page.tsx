@@ -18,7 +18,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
   const scopes = await userScopes(user.id, user.email);
   return (
     <main className="mx-auto max-w-md space-y-4 p-8">
-      <h1 className="text-xl font-semibold">Connect EVERYTHING CAREERS to ChatGPT</h1>
+      <h1 className="text-xl font-semibold">Connect topstar.ai to ChatGPT</h1>
       <p>Signed in as <b>{user.email}</b>. ChatGPT will be able to use these parts of your account:</p>
       <ul className="list-disc pl-6">{scopes.length ? scopes.map((s) => <li key={s}>{s.replace("careers.", "")} tools</li>) : <li>No usable role on this account</li>}</ul>
       <p className="text-sm opacity-75">ChatGPT never sees your password. Your profile stays private to employers unless you choose otherwise inside the app.</p>

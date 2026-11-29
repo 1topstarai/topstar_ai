@@ -8,8 +8,9 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   if (origin && origin !== config.appUrl) return new Response("Bad origin", { status: 403 });
-  const { access_token, role } = await req.json().catch(() => ({}));
-  if (typeof access_token !== "string") return Response.json({ error: "bad_request" }, { status: 400 });
+  const body = await req.json().catch(() => ({}));
+  const { access_token, role } = body;
+  if (typeof access_token !== "string" || (role !== undefined && role !== "fresher" && role !== "employer")) return Response.json({ error: "bad_request" }, { status: 400 });
   const u = await userFromAccessToken(access_token);
   if (!u) return Response.json({ error: "unauthorized" }, { status: 401 });
   const profile = await ensureAccount(u, role === "employer" ? "employer" : role === "fresher" ? "fresher" : undefined);

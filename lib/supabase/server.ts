@@ -24,7 +24,9 @@ export async function ensureAccount(u: { id: string; email: string | null; name:
   const [p] = await s.select("profiles", { id: u.id });
   if (!p) await s.insert("profiles", { id: u.id, email: u.email, full_name: u.name, suspended: false });
   const roles = await s.select("user_roles", { user_id: u.id });
-  if (role && (role === "fresher" || role === "employer") && !roles.some((r) => r.role === role))
+  // A role may be selected only while the account has no role. Never add or
+  // change privileges on an existing account during a later sign-in.
+  if (roles.length === 0 && role && (role === "fresher" || role === "employer"))
     await s.insert("user_roles", { user_id: u.id, role });
   return (p ?? (await s.select("profiles", { id: u.id }))[0]) as { suspended?: boolean };
 }

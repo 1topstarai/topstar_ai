@@ -324,3 +324,30 @@ table{max-width:100%}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* Connect page platform comparison matrix */
+.comparison-section{margin-top:34px;padding-top:30px;border-top:1px solid #e7ebe3}
+.comparison-intro{max-width:760px;margin-bottom:18px}
+.comparison-intro h2{margin:8px 0 10px;font-size:clamp(24px,4vw,32px);letter-spacing:-.8px;color:#24372b}
+.comparison-intro p,.comparison-cta p{color:#68766b;font-size:13px;line-height:1.75}
+.comparison-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:18px 0;color:#526255;font-size:12px}
+.comparison-legend>span{display:inline-flex;align-items:center;gap:7px}
+.comparison-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e2e8df;border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.comparison-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;font-size:11px}
+.comparison-table th,.comparison-table td{padding:12px 10px;border-bottom:1px solid #edf0ea;border-right:1px solid #f0f2ed;text-align:center;vertical-align:middle}
+.comparison-table thead th{position:sticky;top:0;background:#f3f6ef;color:#314536;font-weight:800;min-width:88px}
+.comparison-table thead th:first-child,.comparison-table tbody th{position:sticky;left:0;z-index:2;text-align:left;min-width:160px;max-width:180px;background:#fbfcf9;color:#344638;font-weight:750}
+.comparison-table thead th:first-child{z-index:3;background:#edf3e8}
+.comparison-table thead th small{display:block;margin-top:5px;color:#7b887b;font-size:9px;font-weight:500;line-height:1.35}
+.comparison-table tbody tr:last-child th,.comparison-table tbody tr:last-child td{border-bottom:0}
+.comparison-table tbody tr:hover td,.comparison-table tbody tr:hover th{background-color:#f8faf5}
+.comparison-mark{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;font-size:15px;font-weight:850;line-height:1}
+.comparison-yes{background:#e7f2df;color:#3c7134}
+.comparison-some{background:#fff2d8;color:#986714}
+.comparison-no{background:#f0f2ef;color:#89938a}
+.comparison-footnote{margin:12px 2px 0;color:#7b857b;font-size:10px;line-height:1.7}
+.comparison-cta{margin-top:24px;padding:20px;border:1px solid #e2e9dc;border-radius:12px;background:#f7f9f3}
+.comparison-cta>strong{font-size:18px;color:#2d4232}
+.comparison-cta>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:680px){.comparison-section{margin-top:26px;padding-top:24px}.comparison-legend{gap:9px 14px}.comparison-table{min-width:1000px}.comparison-table th,.comparison-table td{padding:11px 8px}.comparison-cta{padding:17px}.comparison-cta>div{display:grid;grid-template-columns:1fr}.comparison-cta .page-back{justify-content:center}}
