@@ -131,6 +131,61 @@
       ],
       "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
       "applyUrl": "https://job-boards.greenhouse.io/fourkites/jobs/8370603"
+    },
+    {
+      "id": "amazon-business-analyst-whs-data-bengaluru",
+      "title": "Business Analyst, WHS Data",
+      "company": "Amazon",
+      "location": "Bengaluru, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "0–2 years",
+      "skills": [
+        "SQL",
+        "ETL",
+        "Excel",
+        "Tableau",
+        "Data analysis"
+      ],
+      "postedAt": "2026-11-27",
+      "sourceUrl": "https://jobshindustan.com/job/business-analyst-whs-data-amazon-bengaluru-9w0vge/",
+      "applyUrl": "https://www.amazon.jobs/en/jobs/10615630/business-analyst-whs-data"
+    },
+    {
+      "id": "paytm-talent-acquisition-internship-gurugram",
+      "title": "Talent Acquisition Internship",
+      "company": "Paytm",
+      "location": "Gurugram, India (Hybrid)",
+      "market": "india",
+      "type": "Internship",
+      "experience": "Fresher",
+      "skills": [
+        "Recruitment coordination",
+        "Candidate sourcing",
+        "Excel",
+        "HR operations"
+      ],
+      "postedAt": "2026-11-26",
+      "sourceUrl": "https://jobshindustan.com/job/talent-acquisition-internship-paytm-gurugram-5bhgvf/",
+      "applyUrl": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e"
+    },
+    {
+      "id": "bosch-process-associate-bengaluru",
+      "title": "Process Associate",
+      "company": "Bosch",
+      "location": "Bengaluru, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "0–2 years",
+      "skills": [
+        "Customer support",
+        "Inbound calls",
+        "Outbound calls",
+        "Communication"
+      ],
+      "postedAt": "2026-11-26",
+      "sourceUrl": "https://jobshindustan.com/job/process-associate-bosch-bengaluru-yzci1j/",
+      "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000163855169-process-associate"
     }
   ],
   "archive": [
@@ -268,6 +323,64 @@
           ],
           "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
           "applyUrl": "https://job-boards.greenhouse.io/fourkites/jobs/8370603",
+          "collectedAt": "2026-11-29"
+        },
+        {
+          "id": "amazon-business-analyst-whs-data-bengaluru",
+          "title": "Business Analyst, WHS Data",
+          "company": "Amazon",
+          "location": "Bengaluru, India",
+          "market": "india",
+          "type": "Full-time",
+          "experience": "0–2 years",
+          "skills": [
+            "SQL",
+            "ETL",
+            "Excel",
+            "Tableau",
+            "Data analysis"
+          ],
+          "postedAt": "2026-11-27",
+          "sourceUrl": "https://jobshindustan.com/job/business-analyst-whs-data-amazon-bengaluru-9w0vge/",
+          "applyUrl": "https://www.amazon.jobs/en/jobs/10615630/business-analyst-whs-data",
+          "collectedAt": "2026-11-29"
+        },
+        {
+          "id": "paytm-talent-acquisition-internship-gurugram",
+          "title": "Talent Acquisition Internship",
+          "company": "Paytm",
+          "location": "Gurugram, India (Hybrid)",
+          "market": "india",
+          "type": "Internship",
+          "experience": "Fresher",
+          "skills": [
+            "Recruitment coordination",
+            "Candidate sourcing",
+            "Excel",
+            "HR operations"
+          ],
+          "postedAt": "2026-11-26",
+          "sourceUrl": "https://jobshindustan.com/job/talent-acquisition-internship-paytm-gurugram-5bhgvf/",
+          "applyUrl": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
+          "collectedAt": "2026-11-29"
+        },
+        {
+          "id": "bosch-process-associate-bengaluru",
+          "title": "Process Associate",
+          "company": "Bosch",
+          "location": "Bengaluru, India",
+          "market": "india",
+          "type": "Full-time",
+          "experience": "0–2 years",
+          "skills": [
+            "Customer support",
+            "Inbound calls",
+            "Outbound calls",
+            "Communication"
+          ],
+          "postedAt": "2026-11-26",
+          "sourceUrl": "https://jobshindustan.com/job/process-associate-bosch-bengaluru-yzci1j/",
+          "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000163855169-process-associate",
           "collectedAt": "2026-11-29"
         }
       ]
