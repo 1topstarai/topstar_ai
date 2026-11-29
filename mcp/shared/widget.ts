@@ -25,7 +25,10 @@ button{font:inherit;font-size:12px;font-weight:650;padding:9px 14px;border-radiu
 button:hover{background:#f1f6eb;border-color:#b9cda8}
 button.primary{background:#244535;color:#fff;border-color:#244535}
 button.primary:hover{background:#315c45}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a7c981;outline-offset:3px;border-radius:4px}\nbutton:disabled{cursor:not-allowed;opacity:.55}\n::selection{background:#dcebc9;color:#20352a}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a7c981;outline-offset:3px;border-radius:4px}
+button:disabled{cursor:not-allowed;opacity:.55}
+::selection{background:#dcebc9;color:#20352a}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 input,select,textarea{font:inherit;font-size:14px;padding:13px 14px;border-radius:9px;border:1px solid #dce5d7;background:#fff;color:#20352a;width:100%;box-sizing:border-box}
 input::placeholder{color:#9aa69a}
 .err{color:#b53e35;background:#fff0ee;padding:9px 11px;border-radius:8px}
@@ -33,6 +36,38 @@ input::placeholder{color:#9aa69a}
 #root>h1:first-child{font-size:25px}
 #root>p.sub:first-of-type{font-size:13px}
 @media(max-width:440px){body{padding:12px}.card{padding:12px}button{padding:8px 10px}}
+
+:root{--ui-line:#e5ebe1;--ui-soft:#f5f8f1;--ui-accent:#8eb75d}
+#root{display:grid;gap:10px}
+#root>h1{font-size:25px;margin:2px 0}
+.card{border-radius:13px;padding:17px;margin:0;box-shadow:0 7px 24px rgba(34,59,43,.045)}
+.card h2{margin:0 0 7px;font-size:16px;line-height:1.3}
+.card p{font-size:12px;line-height:1.65;color:#5f7064}
+.card .sub,.meta-line{font-size:11px;color:#849087}
+.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat-card{padding:14px;border:1px solid var(--ui-line);border-radius:11px;background:#fff}
+.stat-label{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#849087;font-weight:750}
+.stat-value{font-size:26px;letter-spacing:-1px;font-weight:800;margin-top:4px;color:#20352a}
+.stat-note{font-size:10px;color:#89958b;margin-top:2px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pill{display:inline-flex;padding:4px 9px;border-radius:999px;background:#eef4e8;color:#607e43;font-size:10px;font-weight:750;white-space:nowrap}
+.pill-warn{background:#fff3dc;color:#916b24}.pill-muted{background:#f0f2ed;color:#6d786e}
+.skill-list{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.skill-chip{display:inline-flex;padding:5px 9px;border-radius:7px;background:#f2f6ed;color:#5c7450;font-size:10px;font-weight:650}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.card-actions button{min-height:34px}
+button.danger{border-color:#f0d8d2;color:#a44d40;background:#fff9f7}
+.field-label{display:block;font-size:11px;font-weight:750;color:#526358;margin:10px 0 5px}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:auto;accent-color:#527d3e}
+.check-field{display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:11px;color:#526358}
+.check-field input{margin:2px 0 0}
+.notice{padding:11px 13px;border-radius:9px;background:#f1f6eb;color:#617456;font-size:11px;line-height:1.65}
+.empty-state{padding:22px 14px;border:1px dashed #dce5d7;border-radius:10px;text-align:center;color:#7b887e;font-size:12px}
+.progress-track{height:8px;border-radius:99px;background:#edf1e9;overflow:hidden;margin:9px 0}
+.progress-track>span{display:block;height:100%;border-radius:99px;background:#8eb75d}
+@media(max-width:520px){body{padding:10px}.card{padding:13px}.card-grid{grid-template-columns:1fr}.card-actions button{flex:1 1 auto}}
+
 </style></head><body><main id="root" aria-live="polite"></main>
 <script>
 (function(){
@@ -42,6 +77,10 @@ function call(name,args){var o=window.openai;if(o&&o.callTool)return o.callTool(
 var pend={},nid=1;function rpc(m,p){return new Promise(function(r){var id=nid++;pend[id]=r;parent.postMessage({jsonrpc:'2.0',id:id,method:m,params:p},'*')})}
 function say(t){var o=window.openai;if(o&&o.sendFollowUpMessage)o.sendFollowUpMessage({prompt:t});else parent.postMessage({jsonrpc:'2.0',method:'ui/message',params:{role:'user',content:[{type:'text',text:t}]}},'*')}
 function kv(o){return Object.keys(o||{}).map(function(k){var v=o[k];return el('p',{text:k.replace(/_/g,' ')+': '+(typeof v==='object'?JSON.stringify(v):v)})})}
+function stat(label,value,note){return el('div',{class:'stat-card'},[el('div',{class:'stat-label',text:label}),el('div',{class:'stat-value',text:value==null?'—':String(value)}),note?el('div',{class:'stat-note',text:note}):null])}
+function pill(text,kind){return el('span',{class:'pill'+(kind?' pill-'+kind:''),text:String(text||'—').replace(/_/g,' ')})}
+function empty(text){return el('div',{class:'empty-state',text:text})}
+function runAction(name,args,label,kind){var b=el('button',{class:kind||'',text:label});b.onclick=function(){b.disabled=true;b.textContent='Working…';call(name,args).then(function(r){render(r.structuredContent||r)}).catch(function(){b.disabled=false;b.textContent=label;root.appendChild(el('p',{class:'err',text:'Action failed. Please try again.'}))})};return b}
 var V={},LBL={};
 V.home=function(d){var L=d.labels||{};return [el('h1',{text:'topstar.ai'}),el('p',{class:'sub',text:L.headline||'Find your next opportunity.'}),el('p',{class:'sub',text:L.subheading||'Discover jobs. Build skills. Prove what you can do.'}),
  (function(){var i=el('input',{type:'search','aria-label':L.placeholder||'What job do you want?',placeholder:L.placeholder||'What job do you want?'});i.onkeydown=function(e){if(e.key==='Enter'&&i.value)say('Find jobs: '+i.value)};return i})(),
@@ -50,10 +89,16 @@ V.home=function(d){var L=d.labels||{};return [el('h1',{text:'topstar.ai'}),el('p
 V.jobs=function(d){var j=d.jobs||[];if(!j.length)return [el('p',{text:'No matching listings. Nothing is invented; try different words.'})];
  LBL=d.labels||{};var x=j[Math.min(state.idx,j.length-1)];return [el('p',{class:'sub',text:'Job '+(state.idx+1)+' of '+j.length}),jobCard(x),
  el('div',{class:'row'},[el('button',{text:LBL.previous||'Previous',onclick:function(){state.idx=Math.max(0,state.idx-1);render(d)}}),el('button',{text:LBL.next||'Next',onclick:function(){state.idx=Math.min(j.length-1,state.idx+1);render(d)}})])]};
-function jobCard(x){return el('article',{class:'card'},[el('h2',{text:x.title}),el('p',{text:x.company+' - '+x.location}),
- el('div',{class:'row'},[x.is_demo?el('span',{class:'tag demo',text:'DEMO LISTING'}):null,el('span',{class:'tag',text:x.employment_type}),el('span',{class:'tag',text:x.experience}),x.salary?el('span',{class:'tag',text:x.salary}):null].concat((x.skills||[]).map(function(s){return el('span',{class:'tag',text:s})}))),
- el('p',{text:String(x.description||'').slice(0,240)}),el('p',{class:'sub',text:'Source: '+x.source+' - last verified: '+(x.last_verified_at||'unknown')+(x.deadline?' - deadline: '+x.deadline:'')}),
- el('div',{class:'row'},[el('button',{text:LBL.view_job||'View job',onclick:function(){say('Show details for job '+x.job_id)}}),el('button',{text:LBL.save_job||'Save job',onclick:function(){call('save_job',{job_id:x.job_id})}}),el('button',{text:LBL.learn_skills||'Learn skills for this job',onclick:function(){say('Create a learning path for job '+x.job_id)}}),el('button',{class:'primary',text:LBL.apply||'Apply',onclick:function(){say('Apply for job '+x.job_id)}})])])}
+function jobCard(x){return el('article',{class:'card'},[
+ el('div',{class:'card-head'},[el('div',null,[el('h2',{text:x.title||'Untitled role'}),el('p',{text:(x.company||'Employer')+' · '+(x.location||'Location not specified')})]),x.is_demo?pill('Demo listing','warn'):pill(x.employment_type||'Role','muted')]),
+ el('div',{class:'skill-list'},[x.experience?pill(x.experience,'muted'):null,x.salary?pill(x.salary,'muted'):null].concat((x.skills||[]).slice(0,8).map(function(v){return el('span',{class:'skill-chip',text:v})}))),
+ el('p',{text:String(x.description||'').slice(0,280)}),el('p',{class:'meta-line',text:'Source: '+(x.source||'Not specified')+' · Verified: '+(x.last_verified_at||'Date unavailable')+(x.deadline?' · Deadline: '+x.deadline:'')}),
+ el('div',{class:'card-actions'},[
+  el('button',{text:LBL.view_job||'Details',onclick:function(){say('Show details for job '+x.job_id)}}),
+  el('button',{text:LBL.save_job||'Save',onclick:function(){call('save_job',{job_id:x.job_id}).then(function(){root.appendChild(el('p',{class:'notice',text:'Saved to your private shortlist.'}))}).catch(function(){root.appendChild(el('p',{class:'err',text:'Could not save this job.'}))})}}),
+  el('button',{text:LBL.learn_skills||'Build learning path',onclick:function(){say('Create a learning path for job '+x.job_id)}}),
+  el('button',{class:'primary',text:LBL.apply||'Apply',onclick:function(){say('Apply for job '+x.job_id)}})
+ ])])}
 V.job=function(d){return [jobCard(d.job)]};
 V.matches=function(d){return (d.matches||[]).map(function(m){return el('div',{class:'card'},[el('p',{text:m.fit_percent+'% fit'}),jobCard(m.job)])})};
 V.course=function(d){var c=d.course||d;return [el('h1',{text:c.title}),el('div',{class:'bar'},[el('i',{style:'width:'+(c.progress_percent||0)+'%'})]),el('p',{class:'sub',text:(c.progress_percent||0)+'% - '+(d.estimated_minutes||0)+' min estimated'+(c.generated_by&&!c.reviewed?' - AI/template generated, not yet admin reviewed':'')}),
@@ -83,8 +128,61 @@ V.profile=function(d){
  }}));
  return [form];
 };
-V.share_requests=function(d){return [el('h1',{text:'Sharing requests'})].concat((d.requests||[]).map(function(r){return el('div',{class:'card'},[el('p',{text:r.employer+(r.company?' ('+r.company+')':'')+(r.employer_verified?' - verified':' - unverified')}),el('p',{text:'Fields: '+(r.requested_fields||[]).join(', ')}),el('p',{text:'Reason: '+r.reason+' | Purpose: '+r.purpose}),el('p',{class:'sub',text:'Status: '+r.status+' - expires '+r.expires_at})].concat(r.status==='pending'?[el('p',{class:'sub',text:'Nothing is shared until you approve specific fields.'})]:[]))})) };
-V.candidates=function(d){return (d.candidates||[]).map(function(c){return el('div',{class:'card'},[el('h2',{text:'Candidate #'+c.candidate_id}),el('p',{text:'Target role: '+(c.preferred_role||'n/a')}),c.general_location?el('p',{text:'Location: '+c.general_location}):null,c.learning_path_score?el('p',{text:'Learning-path score: '+c.learning_path_score.overall+'/100 ('+c.learning_path_score.confidence+' confidence)'}):null,el('p',{text:'Skills: '+(c.demonstrated_skills||[]).map(function(s){return s.skill+' '+s.score}).join(', ')}),el('button',{text:'Request introduction',onclick:function(){say('Request an introduction to candidate '+c.candidate_id)}})])})};
+V.share_requests=function(d){
+ var reqs=d.requests||[];
+ if(!reqs.length)return [el('h1',{text:'Sharing requests'}),empty('No employer requests. Your information is not being shared.')];
+ return [el('h1',{text:'Sharing requests'}),el('p',{class:'sub',text:'Review each employer, stated purpose and requested field. Nothing is shared until you approve it.'})].concat(reqs.map(function(r){
+  var card=el('section',{class:'card'});
+  card.appendChild(el('div',{class:'card-head'},[el('div',null,[el('h2',{text:r.employer+(r.company?' · '+r.company:'')}),el('p',{class:'meta-line',text:(r.employer_verified?'Verified employer':'Verification not confirmed')+' · Expires '+String(r.expires_at||'').slice(0,10)})]),pill(r.status,r.status==='pending'?'warn':'muted')]));
+  card.appendChild(el('p',{text:'Reason: '+(r.reason||'Not provided')}));
+  card.appendChild(el('p',{text:'Purpose: '+(r.purpose||'Not provided')}));
+  if(r.status==='pending'){
+   card.appendChild(el('p',{class:'field-label',text:'Choose exactly what you approve to share'}));
+   var selected=[],checks=el('div');
+   (r.requested_fields||[]).forEach(function(field){var input=el('input',{type:'checkbox',value:field});input.onchange=function(){if(input.checked){if(selected.indexOf(field)<0)selected.push(field)}else selected=selected.filter(function(x){return x!==field})};checks.appendChild(el('label',{class:'check-field'},[input,el('span',{text:field.replace(/_/g,' ')})]))});
+   card.appendChild(checks);
+   card.appendChild(el('p',{class:'notice',text:'No fields are pre-selected. Approval applies only to this employer and this stated purpose.'}));
+   var approve=el('button',{class:'primary',text:'Approve selected fields'});
+   approve.onclick=function(){if(!selected.length){card.appendChild(el('p',{class:'err',text:'Select at least one field, or reject the request.'}));return}approve.disabled=true;call('approve_employer_share_request',{request_id:r.request_id,approved_fields:selected.slice()}).then(function(x){render(x.structuredContent||x)}).catch(function(){approve.disabled=false;card.appendChild(el('p',{class:'err',text:'Approval failed. No fields were confirmed as shared.'}))})};
+   var reject=el('button',{class:'danger',text:'Reject request'});
+   reject.onclick=function(){reject.disabled=true;call('reject_employer_share_request',{request_id:r.request_id,block_employer:false}).then(function(x){render(x.structuredContent||x)}).catch(function(){reject.disabled=false;card.appendChild(el('p',{class:'err',text:'Could not reject this request.'}))})};
+   card.appendChild(el('div',{class:'card-actions'},[approve,reject]));
+  }else if(r.status==='approved'||r.status==='active'){
+   card.appendChild(el('p',{class:'meta-line',text:'Approved fields: '+((r.approved_fields||[]).join(', ')||'None')}));
+   card.appendChild(runAction('revoke_employer_consent',{request_id:r.request_id,reason:'Revoked by candidate in ChatGPT'},'Revoke access','danger'));
+  }else card.appendChild(el('p',{class:'meta-line',text:'Approved fields: '+((r.approved_fields||[]).join(', ')||'None')}));
+  return card;
+ }));
+};
+V.candidates=function(d){
+ var list=d.candidates||[];
+ if(!list.length)return [el('h1',{text:'Discoverable candidates'}),empty('No anonymous profiles matched these filters.')];
+ return [el('h1',{text:'Discoverable candidates'}),el('p',{class:'sub',text:'Anonymous profiles only. Names and contact details are not shown here.'})].concat(list.map(function(c){
+  var card=el('article',{class:'card'});
+  card.appendChild(el('div',{class:'card-head'},[el('div',null,[el('h2',{text:'Candidate '+c.candidate_id}),el('p',{text:'Target role: '+(c.preferred_role||'Not specified')})]),pill('Anonymous','muted')]));
+  if(c.general_location)card.appendChild(el('p',{class:'meta-line',text:'General location: '+c.general_location}));
+  if(c.learning_path_score)card.appendChild(el('div',{class:'card-grid'},[stat('Learning-path score',c.learning_path_score.overall+'/100','Confidence: '+(c.learning_path_score.confidence||'Not stated'))]));
+  var skills=c.demonstrated_skills||[];card.appendChild(el('p',{class:'field-label',text:'Demonstrated skills'}));
+  card.appendChild(skills.length?el('div',{class:'skill-list'},skills.map(function(v){return el('span',{class:'skill-chip',text:v.skill+(v.score!=null?' · '+v.score:'')})})):empty('No demonstrated skills listed.'));
+  card.appendChild(el('div',{class:'card-actions'},[el('button',{class:'primary',text:'Request introduction',onclick:function(){say('I want to request an introduction to anonymous candidate '+c.candidate_id+'. Help me choose the minimum necessary fields and write a clear reason and purpose.')}})]));
+  return card;
+ }));
+};
+V.dashboard=function(d){return [el('h1',{text:'Your career overview'}),el('p',{class:'sub',text:'A private snapshot of your learning and job search.'}),el('div',{class:'card-grid'},[stat('Fresher access',d.fresher_access?'Active':'Not active'),stat('Learning-path score',d.score&&d.score.overall!=null?d.score.overall+'/100':'Not assessed',d.score?'Confidence: '+(d.score.confidence||'Not stated'):'Complete practical work to build evidence'),stat('Applications',d.applications||0),stat('Learning paths',d.learning_paths||0),stat('Pending employer requests',d.pending_share_requests||0,'Review before sharing any information')]),el('p',{class:'notice',text:'Your profile is private by default. Applying for a job does not automatically reveal your identity.'})]};
+V.employer_dashboard=function(d){return [el('h1',{text:'Hiring overview'}),el('p',{class:'sub',text:'A clear view of your roles and candidate activity.'}),el('div',{class:'card-grid'},[stat('Your jobs',d.jobs||0),stat('Live jobs',d.open_jobs||0),stat('Applications',d.applications||0),stat('Shortlisted',d.shortlisted||0),stat('Introduction requests',d.intro_requests||0)]),el('p',{class:'notice',text:'Candidate discovery shows anonymous, permissioned professional evidence only. Identity details require candidate-specific consent.'})]};
+V.employer_profile=function(d){var e=d.employer||{},c=d.company||{};return [el('h1',{text:'Employer profile'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('h2',{text:e.display_name||'Employer account'}),el('p',{class:'meta-line',text:'Employer account'})]),pill(c.verified?'Company verified':c.name?'Verification pending':'Company profile not set',c.verified?'':'warn')]),c.name?el('p',{text:'Company: '+c.name}):empty('Add a company profile to publish jobs under your organisation.'),c.website?el('p',{text:'Website: '+c.website}):null])]};
+V.employer_jobs=function(d){var jobs=d.jobs||[];if(!jobs.length)return [el('h1',{text:'Your job listings'}),empty('You have not posted any jobs yet. Create a role in ChatGPT to get started.')];return [el('h1',{text:'Your job listings'}),el('p',{class:'sub',text:'Listings are reviewed before they become visible to candidates.'})].concat(jobs.map(function(j){return el('article',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('h2',{text:j.title}),el('p',{text:(j.company||'Your organisation')+' · '+(j.location||'Location not specified')})]),pill(j.status,j.status==='approved'?'':'warn')]),el('div',{class:'skill-list'},(j.skills||[]).slice(0,8).map(function(v){return el('span',{class:'skill-chip',text:v})})),el('p',{class:'meta-line',text:(j.employment_type||'')+' · '+(j.experience||'')+(j.salary?' · '+j.salary:'')}),el('div',{class:'card-actions'},[el('button',{text:'Review applications',onclick:function(){say('Show applications for my job '+j.job_id)}}),j.status!=='closed'?runAction('close_job',{job_id:j.job_id},'Close listing','danger'):pill('Closed','muted')])])}))};
+V.applications=function(d){var apps=d.applications||[];if(!apps.length)return [el('h1',{text:'Applications'}),empty('No applications to show yet.')];return [el('h1',{text:'Applications'}),el('p',{class:'sub',text:'Candidate identity remains hidden unless that candidate separately approves a request for your organisation.'})].concat(apps.map(function(a){var card=el('article',{class:'card'});card.appendChild(el('div',{class:'card-head'},[el('div',null,[el('h2',{text:a.candidate_id?'Candidate '+a.candidate_id:(a.job||'Application')}),el('p',{class:'meta-line',text:a.job||'Application status'})]),pill(a.status,a.status==='rejected'?'warn':'muted')]));if(a.demonstrated_skills)card.appendChild(el('div',{class:'skill-list'},a.demonstrated_skills.map(function(v){return el('span',{class:'skill-chip',text:v.skill})})));if(a.learning_path_score)card.appendChild(el('p',{text:'Learning-path score: '+a.learning_path_score.overall+'/100 · '+(a.learning_path_score.confidence||'confidence not stated')}));if(a.application_id&&a.candidate_id){var select=el('select',{'aria-label':'Update application status'});['under_review','shortlisted','rejected','interview','offered'].forEach(function(v){select.appendChild(el('option',{value:v,text:v.replace(/_/g,' ')}))});var update=el('button',{text:'Save status'});update.onclick=function(){update.disabled=true;call('update_application_status',{application_id:a.application_id,status:select.value}).then(function(r){render(r.structuredContent||r)}).catch(function(){update.disabled=false;card.appendChild(el('p',{class:'err',text:'Could not update application status.'}))})};card.appendChild(select);card.appendChild(el('div',{class:'card-actions'},[update]))}return card}))};
+V.candidate=function(d){var c=d.candidate||d,skills=c.demonstrated_skills||[],projects=c.project_evidence||[];return [el('h1',{text:'Anonymous candidate '+(c.candidate_id||'')}),el('p',{class:'notice',text:'This view contains anonymous information and approved evidence only.'}),c.learning_path_score?el('section',{class:'card'},[stat('Learning-path score',c.learning_path_score.overall+'/100','Confidence: '+(c.learning_path_score.confidence||'Not stated'))]):null,el('section',{class:'card'},[el('h2',{text:'Demonstrated skills'}),skills.length?el('div',{class:'skill-list'},skills.map(function(v){return el('span',{class:'skill-chip',text:v.skill+(v.score!=null?' · '+v.score:'')})})):empty('No demonstrated skills available.')]),el('section',{class:'card'},[el('h2',{text:'Approved project evidence'}),projects.length?projects.map(function(p){return el('div',{class:'card'},[el('h2',{text:p.title||p.repository||'Project evidence'}),el('p',{text:p.summary||p.description||''}),p.url?el('p',{class:'meta-line',text:p.url}):null])}):empty('No employer-visible project evidence was approved.')])]};
+V.shared_profile=function(d){return [el('h1',{text:'Candidate-shared profile'}),el('p',{class:'notice',text:'Only fields the candidate approved for your employer account are displayed here.'}),el('section',{class:'card'},kv(d.profile||{}))]};
+V.consent_status=function(d){return [el('h1',{text:'Candidate consent status'})].concat((d.requests||[]).map(function(r){return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:r.company||r.employer||'Employer request'}),pill(r.status)]),el('p',{text:'Approved fields: '+((r.approved_fields||[]).join(', ')||'None')}),el('p',{class:'meta-line',text:'Expires: '+(r.expires_at||'Not specified')})])}))};
+V.skills=function(d){var skills=d.skills||[];return [el('h1',{text:'Your skill profile'}),el('p',{class:'sub',text:'Each skill is labelled by its evidence source.'}),skills.length?skills.map(function(v){return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:v.skill}),pill(v.level,v.level==='claimed'?'muted':'')]),v.score!=null?el('p',{text:'Evidence score: '+v.score}):null])}):empty('No skills recorded yet.') ]};
+V.portfolio=function(d){var items=d.portfolio||[];return [el('h1',{text:'Your portfolio'}),el('p',{class:'sub',text:'Projects are private unless you explicitly make them public.'}),items.length?items.map(function(v){return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:v.title}),pill(v.public?'Public':'Private',v.public?'warn':'muted')])])}):empty('No portfolio projects yet.') ]};
+V.progress=function(d){var paths=d.paths||[];return [el('h1',{text:'Learning progress'}),paths.length?paths.map(function(p){var c=p.course||p,pct=Math.max(0,Math.min(100,c.progress_percent||0));return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:c.title||'Learning path'}),pill(pct+'% complete')]),el('div',{class:'progress-track'},[el('span',{style:'width:'+pct+'%'})]),el('p',{class:'meta-line',text:(c.lessons||[]).length+' lessons · '+(c.assignments||[]).length+' practical assignments'})])}):empty('No learning paths yet. Match a job to create your first path.') ]};
+V.application=function(d){return [el('h1',{text:'Application update'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:'Application '+(d.status||'received')}),pill(d.status||'submitted')]),d.note?el('p',{text:d.note}):el('p',{class:'notice',text:'Your identity remains pseudonymous unless you separately approve a sharing request.'}),d.apply_at?el('p',{class:'meta-line',text:'Employer application instructions: '+d.apply_at}):null])]};
+V.saved=function(d){return [el('h1',{text:'Saved job'}),el('p',{class:'notice',text:d.saved?'This job is saved to your private shortlist.':'No change was made.'})]};
+V.score_evidence=function(d){var items=d.evidence||[];return [el('h1',{text:'Score evidence'}),items.length?items.map(function(v){return el('section',{class:'card'},kv(v))}):empty('No score evidence is available yet.') ]};
+V.access_history=function(d){var items=d.history||[];return [el('h1',{text:'Employer access history'}),items.length?items.slice().reverse().map(function(v){return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:v.kind||'Access event'}),pill(v.allowed?'Allowed':'Denied',v.allowed?'':'warn')]),el('p',{class:'meta-line',text:String(v.at||'')+' · '+((v.fields||[]).join(', ')||'No fields recorded')})])}):empty('No employer access events recorded.') ]};
 function generic(d){var o=Object.assign({},d);delete o.view;return [el('div',{class:'card'},kv(o))]}
 function render(d){root.textContent='';if(!d){root.appendChild(V.home({examples:['I am a BCom graduate looking for finance jobs in Chennai.','I know Python but have no work experience.','I want to become a data analyst.','Find entry-level software developer jobs.','Help me prepare for a customer support role.']}));return}
  if(d.error){root.appendChild(el('p',{class:'err',text:d.message||d.error}));return}
