@@ -289,6 +289,7 @@ The corrections PR subsequently added:
 - A role-aware dashboard route and initial Fresher and Employer dashboard summaries.
 - Dashboard navigation from the Connect and Fresher profile pages.
 - The visible sign-up role label changed from “Job seeker” to “Fresher”.
+- PayU environment selection now maps both `production` and `live` values to PayU's production endpoints; automated coverage was added. The previous mapping would have selected test endpoints for the owner's `production` value.
 - Updated comparison capability marks and a visible list of provider source links on the Connect page.
 
 These additions are not considered release-complete. The checkout path needs automated and browser verification; the dashboards are summary foundations rather than full workspaces; terminology needs a whole-product search; and comparison claims need a final human review. No successful CI run, browser journey, live PayU transaction or production deployment is recorded for this update.
