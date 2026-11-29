@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Freshers, internships and entry-level jobs across India and worldwide remote roles. Updated daily.">
+<meta name="theme-color" content="#101827">
+<title>Topstar AI Jobs — Freshers & Internships</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364e;--muted:#9aabc2;--text:#f4f7fb;--accent:#8be0c1;--blue:#8cb8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1a3450 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:32px 22px 64px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:.02em}.brand span{color:var(--accent)}.updated{font-size:12px;color:var(--muted)}
+.hero{padding:62px 0 36px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.055em;max-width:760px;margin:14px 0}.hero p{max-width:650px;color:var(--muted);font-size:17px;margin:16px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c7d5e8;font-size:12px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;background:#101a2b;border:1px solid var(--line);padding:14px;border-radius:16px;margin:20px 0 24px}
+input,select{width:100%;background:#0b1423;border:1px solid #31445f;border-radius:10px;padding:12px;color:var(--text);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 14px}.sectionhead h2{font-size:20px;margin:0}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.job{background:linear-gradient(145deg,#152238,#101a2a);border:1px solid var(--line);border-radius:15px;padding:18px;display:flex;flex-direction:column;min-height:220px}.job h3{font-size:18px;line-height:1.3;margin:12px 0 4px}.company{color:#c7d5e8;font-weight:600}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tag{font-size:11px;color:#c2d4eb;background:#1c2c43;border:1px solid #2c405b;padding:4px 8px;border-radius:999px}.jobfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:15px}.date{font-size:11px;color:var(--muted)}.apply{background:var(--accent);color:#092018;text-decoration:none;font-weight:800;border-radius:9px;padding:9px 13px;font-size:12px}.empty{grid-column:1/-1;border:1px dashed #344760;border-radius:14px;padding:34px;text-align:center;color:var(--muted)}.foot{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){.filters{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero{padding-top:44px}.wrap{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">TOPSTAR<span>.AI</span> / JOBS</div><div class="updated" id="updated">Daily job updates</div></header>
+<section class="hero"><div class="eyebrow">Your next opportunity starts here</div><h1>Start strong.<br>Find your first role.</h1><p>Curated fresher, internship and entry-level opportunities across India, plus remote-first roles open worldwide. Verified application links, no recycled listings.</p><div class="stats"><span class="pill">🇮🇳 India-wide</span><span class="pill">🌍 Worldwide remote</span><span class="pill">🎓 Fresher friendly</span><span class="pill">↻ Updated daily</span></div></section>
+<section aria-label="Job filters"><div class="filters"><input id="q" type="search" placeholder="Search role, company or skill…" aria-label="Search jobs"><select id="where" aria-label="Location"><option value="">All locations</option><option value="india">India</option><option value="remote">Worldwide remote</option></select><select id="kind" aria-label="Job type"><option value="">All types</option><option>Full-time</option><option>Internship</option><option>Part-time</option><option>Contract</option><option>Apprenticeship</option></select></div></section>
+<div class="sectionhead"><h2>Latest opportunities</h2><span class="count" id="count">Loading…</span></div>
+<section class="grid" id="jobs" aria-live="polite"><div class="empty">Loading the latest listings…</div></section>
+<footer class="foot"><span>Topstar AI · Early-career opportunities</span><span>Always verify details on the employer’s application page.</span></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);let all=[];
+const clean=v=>String(v??"").toLowerCase();
+function render(){const q=clean($("#q").value),w=$("#where").value,k=$("#kind").value;
+const rows=all.filter(j=>{const hay=clean([j.title,j.company,j.location,...(j.skills||[])].join(" "));const loc=clean(j.market||"");return(!q||hay.includes(q))&&(!w||(w==="india"?loc==="india":loc==="remote"))&&(!k||j.type===k)});
+$("#count").textContent=rows.length+" opportunit"+(rows.length===1?"y":"ies");
+$("#jobs").innerHTML=rows.length?rows.map(j=>{const tags=[j.type,j.experience,j.location,...(j.skills||[]).slice(0,3)].filter(Boolean);return '<article class="job"><div class="company">'+esc(j.company)+'</div><h3>'+esc(j.title)+'</h3><div class="meta">'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div><div class="jobfoot"><span class="date">'+(j.postedAt?"Posted "+esc(j.postedAt):"Recently listed")+'</span><a class="apply" href="'+escAttr(j.applyUrl)+'" target="_blank" rel="noopener noreferrer">Apply ↗</a></div></article>'}).join(""):'<div class="empty">No matching jobs right now. Try another search or check back after the next daily update.</div>'}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escAttr(s){return esc(s)}
+["q","where","kind"].forEach(id=>$("#"+id).addEventListener(id==="q"?"input":"change",render));
+fetch("./jobs.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Could not load listings");return r.json()}).then(data=>{all=(data.jobs||[]).filter(j=>j.title&&j.company&&/^https:\/\//.test(j.applyUrl||""));$("#updated").textContent="Last refreshed "+(data.updatedAt||"recently");render()}).catch(()=>{$("#count").textContent="Listings unavailable";$("#jobs").innerHTML='<div class="empty">Job listings could not be loaded. Please try again later.</div>'});
+</script></body></html>
