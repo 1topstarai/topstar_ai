@@ -1,10 +1,136 @@
 {
-  "updatedAt": "Not yet populated",
+  "updatedAt": "2026-11-29",
   "market": "India + worldwide remote",
   "categories": [
     "fresher",
     "internship",
     "entry-level"
   ],
-  "jobs": []
+  "jobs": [
+    {
+      "id": "michelin-support-engineer-trainee-pune",
+      "title": "Support Engineer Trainee",
+      "company": "Michelin",
+      "location": "Pune, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "Fresher",
+      "skills": [
+        "Technical support",
+        "Engineering"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://michelinhr.wd3.myworkdayjobs.com/Michelin/job/Pune/Support-engineer-Trainee_R-2026040810"
+    },
+    {
+      "id": "shell-associate-engineer-cmms-chennai",
+      "title": "Associate Engineer – Maintenance Systems (CMMS)",
+      "company": "Shell",
+      "location": "Chennai, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "Fresher",
+      "skills": [
+        "Maintenance systems",
+        "CMMS"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://shell.wd3.myworkdayjobs.com/shellcareers/job/SHELL-CENTRE--CHENNAI/Associate-Engineer--Computerized-Maintenance-Management-System-_R215745"
+    },
+    {
+      "id": "quantela-angular-developer-fresher-hyderabad",
+      "title": "Angular Developer – Fresher",
+      "company": "Quantela",
+      "location": "Hyderabad, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "Fresher",
+      "skills": [
+        "Angular",
+        "TypeScript",
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://quantela-team.freshteam.com/jobs/Cns1ioUkggb3"
+    },
+    {
+      "id": "infineon-young-graduate-trainee-bengaluru",
+      "title": "Young Graduate Trainee",
+      "company": "Infineon Technologies",
+      "location": "Bengaluru, India",
+      "market": "india",
+      "type": "Full-time",
+      "experience": "Fresher",
+      "skills": [
+        "Graduate trainee",
+        "Engineering"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://infineon.eightfold.ai/careers/job/563808972429077?domain=infineon.com"
+    },
+    {
+      "id": "eaton-it-apprentice-development-pune",
+      "title": "Apprentice – IT Development Program",
+      "company": "Eaton",
+      "location": "Pune, India",
+      "market": "india",
+      "type": "Apprenticeship",
+      "experience": "Fresher",
+      "skills": [
+        "IT",
+        "Development"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://eaton.eightfold.ai/careers/job/687240496341?domain=eaton.com"
+    },
+    {
+      "id": "rubrik-software-engineer-ui-winter-intern-bengaluru",
+      "title": "Software Engineer (UI) – Winter Intern",
+      "company": "Rubrik",
+      "location": "Bengaluru, India",
+      "market": "india",
+      "type": "Internship",
+      "experience": "Fresher",
+      "skills": [
+        "UI",
+        "Software engineering",
+        "Frontend"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://job-boards.greenhouse.io/rubrik/jobs/8413157"
+    },
+    {
+      "id": "interview-kickstart-backend-sde-intern-remote-india",
+      "title": "Intern – Software Development Engineer (Backend)",
+      "company": "Interview Kickstart",
+      "location": "India (Remote)",
+      "market": "india",
+      "type": "Internship",
+      "experience": "Fresher",
+      "skills": [
+        "Backend",
+        "Software engineering"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://jobs.ashbyhq.com/interview-kickstart/bf2a4802-4180-440b-b5bf-5f8058e69846"
+    },
+    {
+      "id": "fourkites-community-documentation-intern-chennai",
+      "title": "Intern – Community & Documentation",
+      "company": "FourKites",
+      "location": "Chennai, India",
+      "market": "india",
+      "type": "Internship",
+      "experience": "Fresher",
+      "skills": [
+        "Documentation",
+        "Community",
+        "Writing"
+      ],
+      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/",
+      "applyUrl": "https://job-boards.greenhouse.io/fourkites/jobs/8370603"
+    }
+  ]
 }
