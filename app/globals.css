@@ -225,7 +225,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 
 /* Time-bounded promotional campaign banner */
 .promo-banner{display:flex;align-items:center;justify-content:center;gap:18px;min-height:64px;padding:14px 22px;margin:0 0 8px;border:1px solid #3c513d;border-radius:12px;background:linear-gradient(105deg,#17251f,#344c35);color:#fff;text-decoration:none;box-shadow:0 8px 22px rgba(23,37,31,.12)}
-.promo-banner-copy{display:flex;align-items:center;justify-content:center;min-width:0;text-align:center}.promo-banner-copy strong{font-size:20px;line-height:1.25;letter-spacing:.1px}.promo-banner-cta{display:inline-flex;align-items:center;gap:10px;flex:none;padding:9px 12px;border-radius:7px;background:#d8f078;color:#20301f;font-size:13px;font-weight:800}
+.promo-banner-copy{display:flex;align-items:center;justify-content:center;min-width:0;text-align:center}.promo-banner-copy strong{font-size:20px;line-height:1.25;letter-spacing:.1px}
+.promo-banner-copy strong{animation:promo-headline-blink 1.25s ease-in-out infinite}
+@keyframes promo-headline-blink{0%,100%{opacity:1}50%{opacity:.48}}
+@media(prefers-reduced-motion:reduce){.promo-banner-copy strong{animation:none}}.promo-banner-cta{display:inline-flex;align-items:center;gap:10px;flex:none;padding:9px 12px;border-radius:7px;background:#d8f078;color:#20301f;font-size:13px;font-weight:800}
 .promo-banner:hover .promo-banner-cta{background:#e7f6a8}
 .promo-price{display:flex;align-items:baseline;gap:12px;margin:16px 0 8px!important}.promo-price strong{font-size:34px;letter-spacing:-1.4px;color:#253329}.promo-price del{font-size:15px;color:#899287}.promo-plan-link{display:inline-flex;align-items:center;gap:10px;margin-top:20px;text-decoration:none;justify-content:center}
 .admin-toggle-row{display:flex!important;align-items:center;gap:10px;font-size:13px!important;font-weight:800!important;color:#344537!important;padding:13px 15px;background:#f1f5eb;border:1px solid #e3ead9;border-radius:9px}
