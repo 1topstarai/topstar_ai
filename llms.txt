@@ -1,0 +1,25 @@
+# Topstar AI Jobs
+
+> A daily-updated jobs discovery board focused on fresher, internship and entry-level opportunities requiring no prior experience or at most one year of experience.
+
+## Primary page
+- https://openwidgets.github.io/topstar_ai/ — Browse current job opportunities and historical daily snapshots.
+
+## Machine-readable jobs feed
+- https://openwidgets.github.io/topstar_ai/jobs.json — JSON feed containing the current job inventory and permanent dated archive snapshots.
+
+## Coverage and eligibility
+- Geography: India-wide opportunities and remote roles explicitly open to applicants worldwide.
+- Experience: Fresher / 0–1 year maximum. Roles requiring more than one year are outside the board's stated eligibility.
+- Job families: Technology, engineering, data and AI, design, product, operations, finance, HR, sales, customer support, marketing, research and other early-career fields.
+- Types: Full-time, internship, part-time, contract and apprenticeship where eligible.
+
+## How to interpret listings
+- Use each job's `applyUrl` to visit the employer or applicant-tracking application page.
+- Use `sourceUrl` as the listing's discovery or verification source.
+- Check the employer page for current status, closing date, location eligibility and exact requirements before applying.
+- Archive snapshots are historical records. An archived role may be closed or expired.
+- The board aims for 100 or more verified listings but does not include unsuitable roles merely to meet a count target.
+
+## Publisher
+- Topstar AI: https://topstar.ai/
