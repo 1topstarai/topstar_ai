@@ -18,7 +18,10 @@ create table user_roles (
 create table candidate_profiles (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references profiles(id) on delete cascade,
-  phone text, city text, address_detail text, education_category text, education_details text, resume_path text,
+  phone text, age integer check (age between 16 and 100), gender text,
+  country text, city text, address_detail text, college_name text, degree text, cgpa text,
+  internship_experience text, certifications text,
+  education_category text, education_details text, resume_path text,
   github_url text, preferred_role text, availability text,
   language text not null default 'en' check (language in ('en','ta','hi','te','kn','ml')),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()

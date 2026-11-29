@@ -1,6 +1,17 @@
 -- Bind protected-profile disclosure to one exact candidate-approved request.
 -- Apply after 0002_rls.sql. The application server also enforces the same checks.
 
+-- Keep existing installations compatible with the fresher profile form.
+alter table candidate_profiles
+  add column if not exists age integer check (age between 16 and 100),
+  add column if not exists gender text,
+  add column if not exists country text,
+  add column if not exists college_name text,
+  add column if not exists degree text,
+  add column if not exists cgpa text,
+  add column if not exists internship_experience text,
+  add column if not exists certifications text;
+
 drop function if exists employer_shared_profile(text);
 
 drop policy if exists csr_decide on candidate_share_requests;
