@@ -9,16 +9,30 @@ export const WIDGET_MIME = "text/html;profile=mcp-app";
 export const WIDGET_HTML = String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;font-family:system-ui,sans-serif}
-body{margin:0;padding:16px;background:transparent;color:CanvasText}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:12px 0 6px}p{margin:4px 0}
-.sub{opacity:.75}.card{border:1px solid color-mix(in srgb,CanvasText 20%,transparent);border-radius:12px;padding:12px;margin:8px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tag{font-size:12px;border:1px solid currentColor;border-radius:999px;padding:1px 8px;opacity:.8}
-.demo{background:#fde68a;color:#78350f;border:0;opacity:1;font-weight:600}
-button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
-button.primary{background:#2563eb;color:#fff;border-color:#2563eb}button:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-input{font:inherit;padding:12px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;width:100%;box-sizing:border-box}
-.err{color:#b91c1c}.bar{height:8px;background:color-mix(in srgb,CanvasText 15%,transparent);border-radius:4px}.bar>i{display:block;height:8px;background:#2563eb;border-radius:4px}
+:root{color-scheme:light;font-family:Inter,"DM Sans",system-ui,sans-serif;color:#20352a;background:#f7f8f4}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:transparent;color:#20352a;font-size:14px;line-height:1.55}
+h1{font-size:23px;line-height:1.15;letter-spacing:-.8px;margin:0 0 7px;font-weight:750}
+h2{font-size:16px;letter-spacing:-.3px;margin:18px 0 8px}
+p{margin:5px 0}
+.sub{color:#718076;font-size:12px}
+#root{max-width:760px;margin:0 auto}
+.card{border:1px solid #e5ebe1;border-radius:13px;padding:15px;margin:10px 0;background:#fff;box-shadow:0 5px 18px rgba(34,59,43,.035)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;border:1px solid #e2e9dc;border-radius:999px;padding:3px 9px;color:#60745f;background:#f8faf6}
+.demo{background:#fff2cf;color:#795b12;border:0;font-weight:700}
+button{font:inherit;font-size:12px;font-weight:650;padding:9px 14px;border-radius:8px;border:1px solid #dce5d7;background:#fff;color:#31483a;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:#f1f6eb;border-color:#b9cda8}
+button.primary{background:#244535;color:#fff;border-color:#244535}
+button.primary:hover{background:#315c45}
+button:focus-visible,input:focus-visible{outline:3px solid #a7c981;outline-offset:2px}
+input{font:inherit;font-size:14px;padding:13px 14px;border-radius:9px;border:1px solid #dce5d7;background:#fff;color:#20352a;width:100%;box-sizing:border-box}
+input::placeholder{color:#9aa69a}
+.err{color:#b53e35;background:#fff0ee;padding:9px 11px;border-radius:8px}
+.bar{height:7px;background:#edf1e9;border-radius:9px;overflow:hidden}.bar>i{display:block;height:7px;background:#8eb75d;border-radius:9px}
+#root>h1:first-child{font-size:25px}
+#root>p.sub:first-of-type{font-size:13px}
+@media(max-width:440px){body{padding:12px}.card{padding:12px}button{padding:8px 10px}}
 </style></head><body><main id="root" aria-live="polite"></main>
 <script>
 (function(){
