@@ -27,7 +27,7 @@ export function onboardingTools(ns: "fresher" | "employer") {
     }),
     defineTool({
       name: t("get_available_plans"), ns, entitlement: "none", readOnly: true, view: "plans",
-      description: "List current plans and prices (USD). Fresher: one-time lifetime access. Employer: monthly subscription.",
+      description: "List current plans and prices in INR. Fresher: one-time lifetime access. Employer: 12-month access, renewed manually.",
       input: {},
       handler: async () => ({ plans: await getPlans() }),
     }),
@@ -67,7 +67,7 @@ export function onboardingTools(ns: "fresher" | "employer") {
     ...(ns === "fresher"
       ? [defineTool({
           name: t("create_fresher_payment"), ns, entitlement: "none", view: "pay_fresher",
-          description: "Start the one-time USD fresher payment. Returns a PayU hosted-checkout link. Access activates only after verified server confirmation.",
+          description: "Start the one-time INR fresher payment. Returns a PayU hosted-checkout link. Access activates only after verified server confirmation.",
           input: {},
           handler: async (ctx) => {
             const s = await getStore();
@@ -77,7 +77,7 @@ export function onboardingTools(ns: "fresher" | "employer") {
         })]
       : [defineTool({
           name: t("create_employer_subscription"), ns, entitlement: "none", view: "pay_employer",
-          description: "Start the monthly USD employer subscription. Returns a PayU hosted-checkout link (recurring mandate).",
+          description: "Start the 12-month INR employer plan. Returns a PayU hosted-checkout link. Renewal is manual; no recurring mandate is created.",
           input: {},
           handler: async (ctx) => {
             if (!ctx.employerId) throw new AppError("forbidden", "Create an employer profile first");
