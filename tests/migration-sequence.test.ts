@@ -24,6 +24,7 @@ beforeAll(async () => {
   await db.exec(SUPABASE_STUB);
   await db.exec(readFileSync(join(databaseDir, "migrations/0001_schema.sql"), "utf8"));
   await db.exec(readFileSync(join(databaseDir, "migrations/0002_rls.sql"), "utf8"));
+  await db.exec(readFileSync(join(databaseDir, "migrations/0003_fresher_profile_fields.sql"), "utf8"));
   await db.exec(readFileSync(join(databaseDir, "seed.sql"), "utf8"));
 
   // Exercise the same ordered migration sequence used for an existing Supabase project.
@@ -39,7 +40,7 @@ beforeAll(async () => {
 });
 
 describe("ordered migration sequence", () => {
-  it("applies every post-baseline migration and exposes profile-form columns", async () => {
+  it("applies the complete ordered migration sequence and exposes profile-form columns", async () => {
     const columns = await db.query<{ column_name: string }>(`
       select column_name from information_schema.columns
       where table_schema = 'public' and table_name = 'candidate_profiles'

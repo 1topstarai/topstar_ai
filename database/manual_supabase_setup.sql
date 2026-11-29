@@ -14,6 +14,7 @@
 -- Migration order:
 --   0001_schema.sql
 --   0002_rls.sql
+--   0003_fresher_profile_fields.sql
 --   seed.sql
 --   0004_inr_manual_renewal.sql
 --   0005_promo_banner.sql
@@ -21,8 +22,6 @@
 --   0007_consent_request_scope.sql
 --   0008_payu_atomic_webhook.sql
 --
--- There is intentionally no 0003 migration in this repository sequence.
-
 
 -- ============================================================================
 -- SOURCE: database/migrations/0001_schema.sql
@@ -535,6 +534,32 @@ grant execute on function employer_discoverable_candidates() to authenticated;
 grant execute on function employer_shared_profile(text) to authenticated;
 grant execute on function is_employer_owner(uuid) to authenticated;
 
+
+
+
+-- ============================================================================
+-- SOURCE: database/migrations/0003_fresher_profile_fields.sql
+-- ============================================================================
+
+-- Add structured, resume-free fresher profile fields.
+-- These are private candidate-owned fields. Employer discovery continues to expose only
+-- the allow-listed anonymous profile; direct sharing requires per-employer field consent.
+alter table candidate_profiles
+  add column if not exists age smallint check (age is null or age between 16 and 100),
+  add column if not exists gender text,
+  add column if not exists country text,
+  add column if not exists college_name text,
+  add column if not exists degree text,
+  add column if not exists cgpa text,
+  add column if not exists internship_experience text,
+  add column if not exists certifications text;
+
+comment on column candidate_profiles.age is 'Private profile field; never included in employer discovery or shareable-field allow-list.';
+comment on column candidate_profiles.gender is 'Private profile field; never included in employer discovery or shareable-field allow-list.';
+comment on column candidate_profiles.college_name is 'Private unless explicitly requested and approved for one employer.';
+comment on column candidate_profiles.cgpa is 'Private unless explicitly requested and approved for one employer.';
+comment on column candidate_profiles.internship_experience is 'Private unless explicitly requested and approved for one employer.';
+comment on column candidate_profiles.certifications is 'Private unless explicitly requested and approved for one employer.';
 
 -- ============================================================================
 -- SOURCE: database/seed.sql
