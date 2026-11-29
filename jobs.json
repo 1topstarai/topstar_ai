@@ -133,25 +133,6 @@
       "applyUrl": "https://job-boards.greenhouse.io/fourkites/jobs/8370603"
     },
     {
-      "id": "amazon-business-analyst-whs-data-bengaluru",
-      "title": "Business Analyst, WHS Data",
-      "company": "Amazon",
-      "location": "Bengaluru, India",
-      "market": "india",
-      "type": "Full-time",
-      "experience": "0–2 years",
-      "skills": [
-        "SQL",
-        "ETL",
-        "Excel",
-        "Tableau",
-        "Data analysis"
-      ],
-      "postedAt": "2026-11-27",
-      "sourceUrl": "https://jobshindustan.com/job/business-analyst-whs-data-amazon-bengaluru-9w0vge/",
-      "applyUrl": "https://www.amazon.jobs/en/jobs/10615630/business-analyst-whs-data"
-    },
-    {
       "id": "paytm-talent-acquisition-internship-gurugram",
       "title": "Talent Acquisition Internship",
       "company": "Paytm",
@@ -168,24 +149,6 @@
       "postedAt": "2026-11-26",
       "sourceUrl": "https://jobshindustan.com/job/talent-acquisition-internship-paytm-gurugram-5bhgvf/",
       "applyUrl": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e"
-    },
-    {
-      "id": "bosch-process-associate-bengaluru",
-      "title": "Process Associate",
-      "company": "Bosch",
-      "location": "Bengaluru, India",
-      "market": "india",
-      "type": "Full-time",
-      "experience": "0–2 years",
-      "skills": [
-        "Customer support",
-        "Inbound calls",
-        "Outbound calls",
-        "Communication"
-      ],
-      "postedAt": "2026-11-26",
-      "sourceUrl": "https://jobshindustan.com/job/process-associate-bosch-bengaluru-yzci1j/",
-      "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000163855169-process-associate"
     },
     {
       "id": "micron-intern-hyderabad",
@@ -523,55 +486,6 @@
       "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/"
     },
     {
-      "id": "american-express-analyst-data-science",
-      "title": "Analyst – Data Science",
-      "company": "American Express",
-      "location": "Gurugram, India",
-      "market": "india",
-      "type": "Full-time",
-      "experience": "0–2 years",
-      "skills": [
-        "Data science",
-        "Analytics",
-        "Python"
-      ],
-      "postedAt": "2026-11-29",
-      "applyUrl": "https://egug.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/26016185",
-      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/"
-    },
-    {
-      "id": "ptc-associate-product-analyst",
-      "title": "Associate Product Analyst",
-      "company": "PTC",
-      "location": "Pune, India",
-      "market": "india",
-      "type": "Full-time",
-      "experience": "0–2 years",
-      "skills": [
-        "Product analysis",
-        "Data analysis"
-      ],
-      "postedAt": "2026-11-29",
-      "applyUrl": "https://ptc.wd1.myworkdayjobs.com/PTC/job/Pune-India/Associate-Product-Analyst_JR113079-2",
-      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/"
-    },
-    {
-      "id": "datavail-junior-database-administrator",
-      "title": "Junior Database Administrator",
-      "company": "Datavail",
-      "location": "Hyderabad, India",
-      "market": "india",
-      "type": "Full-time",
-      "experience": "0–2 years",
-      "skills": [
-        "Database administration",
-        "SQL"
-      ],
-      "postedAt": "2026-11-29",
-      "applyUrl": "https://eifn.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/ExternalCareerSite/job/2015",
-      "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/"
-    },
-    {
       "id": "transunion-associate-developer-software-development",
       "title": "Associate Developer – Software Development",
       "company": "TransUnion",
@@ -758,26 +672,6 @@
           "collectedAt": "2026-11-29"
         },
         {
-          "id": "amazon-business-analyst-whs-data-bengaluru",
-          "title": "Business Analyst, WHS Data",
-          "company": "Amazon",
-          "location": "Bengaluru, India",
-          "market": "india",
-          "type": "Full-time",
-          "experience": "0–2 years",
-          "skills": [
-            "SQL",
-            "ETL",
-            "Excel",
-            "Tableau",
-            "Data analysis"
-          ],
-          "postedAt": "2026-11-27",
-          "sourceUrl": "https://jobshindustan.com/job/business-analyst-whs-data-amazon-bengaluru-9w0vge/",
-          "applyUrl": "https://www.amazon.jobs/en/jobs/10615630/business-analyst-whs-data",
-          "collectedAt": "2026-11-29"
-        },
-        {
           "id": "paytm-talent-acquisition-internship-gurugram",
           "title": "Talent Acquisition Internship",
           "company": "Paytm",
@@ -794,25 +688,6 @@
           "postedAt": "2026-11-26",
           "sourceUrl": "https://jobshindustan.com/job/talent-acquisition-internship-paytm-gurugram-5bhgvf/",
           "applyUrl": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
-          "collectedAt": "2026-11-29"
-        },
-        {
-          "id": "bosch-process-associate-bengaluru",
-          "title": "Process Associate",
-          "company": "Bosch",
-          "location": "Bengaluru, India",
-          "market": "india",
-          "type": "Full-time",
-          "experience": "0–2 years",
-          "skills": [
-            "Customer support",
-            "Inbound calls",
-            "Outbound calls",
-            "Communication"
-          ],
-          "postedAt": "2026-11-26",
-          "sourceUrl": "https://jobshindustan.com/job/process-associate-bosch-bengaluru-yzci1j/",
-          "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000163855169-process-associate",
           "collectedAt": "2026-11-29"
         },
         {
@@ -1167,58 +1042,6 @@
           ],
           "postedAt": "2026-11-29",
           "applyUrl": "https://careers.elcompanies.com/careers/job/1168276790549",
-          "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/",
-          "collectedAt": "2026-11-29"
-        },
-        {
-          "id": "american-express-analyst-data-science",
-          "title": "Analyst – Data Science",
-          "company": "American Express",
-          "location": "Gurugram, India",
-          "market": "india",
-          "type": "Full-time",
-          "experience": "0–2 years",
-          "skills": [
-            "Data science",
-            "Analytics",
-            "Python"
-          ],
-          "postedAt": "2026-11-29",
-          "applyUrl": "https://egug.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/26016185",
-          "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/",
-          "collectedAt": "2026-11-29"
-        },
-        {
-          "id": "ptc-associate-product-analyst",
-          "title": "Associate Product Analyst",
-          "company": "PTC",
-          "location": "Pune, India",
-          "market": "india",
-          "type": "Full-time",
-          "experience": "0–2 years",
-          "skills": [
-            "Product analysis",
-            "Data analysis"
-          ],
-          "postedAt": "2026-11-29",
-          "applyUrl": "https://ptc.wd1.myworkdayjobs.com/PTC/job/Pune-India/Associate-Product-Analyst_JR113079-2",
-          "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/",
-          "collectedAt": "2026-11-29"
-        },
-        {
-          "id": "datavail-junior-database-administrator",
-          "title": "Junior Database Administrator",
-          "company": "Datavail",
-          "location": "Hyderabad, India",
-          "market": "india",
-          "type": "Full-time",
-          "experience": "0–2 years",
-          "skills": [
-            "Database administration",
-            "SQL"
-          ],
-          "postedAt": "2026-11-29",
-          "applyUrl": "https://eifn.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/ExternalCareerSite/job/2015",
           "sourceUrl": "https://freshershunt.in/off-campus-drive-jobs/off-campus-drive/",
           "collectedAt": "2026-11-29"
         },
