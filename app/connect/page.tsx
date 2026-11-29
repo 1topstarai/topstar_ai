@@ -79,6 +79,18 @@ export default async function Connect() {
           </table>
         </div>
         <p className="comparison-footnote">Indicative comparison reviewed against provider-published product information on 30 November 2026. Marks describe the platform's broad public offering, not every plan, region or partner integration. A dash means not a core product focus, not proof that no related feature exists. Verify current availability and terms with each provider. Sources reviewed: LinkedIn Jobs and Learning; Naukri jobseeker and recruiter products; Indeed employer tools; Internshala internship/training information; Coursera course catalogue; Udemy course catalogue; edX course catalogue; Udacity Nanodegree and career services; SWAYAM course and certificate FAQs.</p>
+        <details className="comparison-sources">
+          <summary>Review the platform sources</summary>
+          <ul>
+            <li><a href="https://in.linkedin.com/jobs" target="_blank" rel="noreferrer">LinkedIn Jobs</a> · <a href="https://in.linkedin.com/learning/" target="_blank" rel="noreferrer">LinkedIn Learning</a></li>
+            <li><a href="https://www.naukri.com/blog/how-naukri-works/" target="_blank" rel="noreferrer">Naukri jobseeker journey</a> · <a href="https://www.naukri.com/recruit/job-posting" target="_blank" rel="noreferrer">Naukri recruiter tools</a></li>
+            <li><a href="https://in.indeed.com/hire/resources/howtohub/hiring-guide-how-to-use-indeeds-employer-tools" target="_blank" rel="noreferrer">Indeed employer tools</a></li>
+            <li><a href="https://internship.aicte-india.org/internships/internshala" target="_blank" rel="noreferrer">Internshala internship and training information</a></li>
+            <li><a href="https://www.coursera.org/browse" target="_blank" rel="noreferrer">Coursera course catalogue</a> · <a href="https://www.udemy.com/" target="_blank" rel="noreferrer">Udemy course catalogue</a></li>
+            <li><a href="https://www.edx.org/courses" target="_blank" rel="noreferrer">edX courses and certificates</a> · <a href="https://support.udacity.com/hc/en-us/articles/360015664831-What-is-a-Nanodegree-Program" target="_blank" rel="noreferrer">Udacity Nanodegree</a></li>
+            <li><a href="https://www.swayam.gov.in/faq" target="_blank" rel="noreferrer">SWAYAM course and certificate FAQ</a></li>
+          </ul>
+        </details>
         <div className="comparison-cta">
           <strong>Learn. Prepare. Connect. Grow.</strong>
           <p>Explore Topstar AI’s supported career and hiring workflows for Freshers and Employers.</p>
