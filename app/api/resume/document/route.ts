@@ -1,5 +1,6 @@
 import { currentUser } from "@/lib/supabase/server";
 import { getStore } from "@/lib/store";
+import { hasFresherAccess } from "@/lib/entitlements";
 import { config } from "@/lib/config";
 import { candidateResumeFromProfile } from "@/lib/resume/from-profile";
 
@@ -11,6 +12,7 @@ export async function GET(request: Request) {
   const user = await currentUser();
   if (!user) return Response.json({ error: "unauthenticated" }, { status: 401 });
   if (!user.roles.includes("fresher")) return Response.json({ error: "fresher_role_required" }, { status: 403 });
+  if (!(await hasFresherAccess(user.id))) return Response.json({ error: "payment_required" }, { status: 402, headers: { "cache-control": "private, no-store" } });
   try {
     const store = await getStore();
     const profile = (await store.select("profiles", { id: user.id }))[0] ?? {};
