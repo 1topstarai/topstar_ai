@@ -79,3 +79,26 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 - Selecting **Employer** at sign-up reliably saves `employer` in `public.user_roles`.
 - The selected role is not lost between the radio button, request, and database write.
 - Existing-user sign-in does not accidentally change roles or elevate privileges.
+
+## 5. Build and expose the missing Fresher profile experience
+
+- [ ] Add a clear **My Profile** or **Fresher Profile** page for signed-in Fresher users; the current app route structure has no profile or dashboard page.
+- [ ] Add visible navigation so a signed-in Fresher can find and reopen their profile.
+- [ ] Load the signed-in user's existing profile data from the correct database records.
+- [ ] Provide a usable way to create, view, and edit Fresher profile details, including appropriate personal, education, skills, project, and career-interest fields supported by the existing schema.
+- [ ] Save changes to the authenticated user's own records only; enforce authorization server-side and preserve row-level security.
+- [ ] Provide clear empty states and validation when a profile has not yet been completed.
+- [ ] Verify the profile page works for a newly registered Fresher and for a returning Fresher with saved data.
+- [ ] Check that Employer and Admin navigation/access remains correctly separated.
+
+### Confirmed issue
+
+- The user signed in as a Fresher and reported that no Profile, My Profile, or Dashboard option appears anywhere.
+- Review of the current `app/` route directory on 2026-11-30 found routes including the homepage, Explore, Resume, and Admin, but no `app/profile` or `app/dashboard` route.
+
+### Acceptance criteria
+
+- A signed-in Fresher can find a visible My Profile entry and open their profile page.
+- A new Fresher sees a clear profile-completion flow rather than a missing page.
+- Saved profile information remains available after signing out and back in.
+- Users cannot view or modify another user's private profile data.
