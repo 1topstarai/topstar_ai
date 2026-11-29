@@ -199,3 +199,21 @@ The requested code changes are included in the consolidated branch:
 - Verify profile create/edit and cross-account access denial using two test accounts.
 - Verify unpaid/paid/refunded Fresher resume access and Employer expiry on the PayU sandbox.
 - Review CI and deployment findings before merging. PayU production credentials and mode are configured by the owner in Vercel; do not expose or commit them. Verify the production checkout flow safely before accepting live payments.
+
+
+## 9. Add a career and learning platform comparison to the Connect page
+
+- [ ] Add a scannable comparison matrix directly to `/connect`; do not create a separate comparison route.
+- [ ] Compare Topstar AI with relevant career, recruitment and learning platforms, including LinkedIn, Naukri, Indeed, Internshala, Coursera, Udemy, edX, Udacity and SWAYAM.
+- [ ] Put platform names in columns and capability categories in rows, using ✓ for core offerings, ◐ for supporting/limited offerings and — where the capability is not a core part of that platform.
+- [ ] Keep claims fair and factual: distinguish a platform's core purpose from supporting features, avoid implying that competitors lack features they offer, and qualify feature availability by plan/market where appropriate.
+- [ ] Make the table accessible and usable on mobile with horizontal scrolling, a visible legend and readable labels.
+- [ ] Preserve the existing Connect instructions, Fresher/Employer endpoints, sign-in/profile links and OAuth connection flow.
+- [ ] Verify the comparison section at desktop and mobile widths and run the repository CI checks.
+
+### Acceptance criteria
+
+- The comparison appears on the existing `/connect` page; no new route is created.
+- Users can compare career/job platforms and online learning platforms in one feature matrix.
+- Every tick/partial tick is presented as an indicative capability comparison, not an exhaustive product audit.
+- The existing ChatGPT connection journey remains unchanged.
