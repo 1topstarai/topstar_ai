@@ -103,6 +103,23 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 - Saved profile information remains available after signing out and back in.
 - Users cannot view or modify another user's private profile data.
 
+## 6. Standardize user-facing role terminology: “Fresher” vs “Job seeker”
+
+- [ ] Audit the entire website, sign-up and sign-in flow, pricing page, profile, Connect page, emails, error messages, and ChatGPT/MCP descriptions for inconsistent use of **“Fresher”**, **“Job seeker”**, and related labels.
+- [ ] Choose one consistent user-facing label for the candidate role and use it everywhere. The user has identified **Fresher** as the preferred term; confirm whether “Job seeker” should be removed or shown only as explanatory text.
+- [ ] Keep internal database/API role values (for example, `fresher`) unchanged unless a separate migration is deliberately planned.
+- [ ] Ensure the Fresher role is not confused with Employer or Admin roles.
+- [ ] Verify that all navigation labels, radio buttons, buttons, headings, plan names, and help text use the chosen terminology consistently.
+
+### Confirmed issue
+
+- The sign-up radio button currently displays **“Job seeker”**, while other parts of the product use **“Fresher”**. The user reports that both terms appear in different places and wants consistent naming.
+
+### Acceptance criteria
+
+- The candidate role has one consistent visible name throughout topstar.ai.
+- The selected label is clear to users and matches the role description and Fresher access plan.
+- Internal role identifiers and authorization checks continue to work without accidental changes.
 
 ## Implementation status for consolidated pull request
 
@@ -118,8 +135,8 @@ The requested code changes are included in the consolidated branch:
 
 ### Verification still required before merge
 
-- Run repository CI checks: npm test, npm run typecheck, and npm run build.
-- Verify fresh Fresher and Employer sign-ups with email confirmation enabled, including the public.user_roles row.
+- Run repository CI checks: `npm test`, `npm run typecheck`, and `npm run build`.
+- Verify fresh Fresher and Employer sign-ups with email confirmation enabled, including the `public.user_roles` row.
 - Verify profile create/edit and cross-account access denial using two test accounts.
 - Verify unpaid/paid/refunded Fresher resume access and Employer expiry on the PayU sandbox.
-- Review CI and deployment findings before merging. PayU must remain in test mode until sandbox end-to-end verification is complete.
+- Review CI and deployment findings before merging. PayU production credentials and mode are configured by the owner in Vercel; do not expose or commit them. Verify the production checkout flow safely before accepting live payments.
