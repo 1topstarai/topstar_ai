@@ -8,6 +8,7 @@ export const metadata = { title: "Admin · topstar.ai", robots: { index: false }
 const links = [
   ["", "Overview", "↗"],
   ["users", "Users", "◎"],
+  ["employers", "Employers", "▣"],
   ["jobs", "Jobs", "▤"],
   ["payments", "Payments", "＄"],
   ["pricing", "Pricing", "◇"],
