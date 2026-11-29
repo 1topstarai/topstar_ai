@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { currentUser } from "@/lib/supabase/server";
 import { getStore } from "@/lib/store";
+import { hasFresherAccess } from "@/lib/entitlements";
 import { config } from "@/lib/config";
 import { audit } from "@/lib/audit";
 import { candidateResumeFromProfile } from "@/lib/resume/from-profile";
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
   if (origin && origin !== config.appUrl) return Response.json({ error: "bad_origin" }, { status: 403, headers: privateNoStore });
   const ctx = await candidateContext();
   if ("response" in ctx) return ctx.response;
+  if (!(await hasFresherAccess(ctx.user.id))) return Response.json({ error: "payment_required" }, { status: 402, headers: privateNoStore });
   const body = await request.json().catch(() => ({}));
   if (body?.acknowledgeFullData !== true) {
     return Response.json({ error: "explicit_full_data_acknowledgement_required" }, { status: 400, headers: privateNoStore });
