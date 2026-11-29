@@ -20,3 +20,21 @@ Last updated: 2026-11-29
 ## Notes
 
 This item is based on the observed Connect to ChatGPT page at `https://www.topstar.ai` on 2026-11-29. The requested correction is to remove the redundant header link; do not remove the ChatGPT connection page or its setup instructions.
+
+## 2. Replace legacy “EVERYTHING CAREERS” branding with “topstar.ai”
+
+- [ ] Change the OAuth authorization/consent screen heading from **“Connect EVERYTHING CAREERS to ChatGPT”** to **“Connect topstar.ai to ChatGPT”**.
+- [ ] Search the entire repository for remaining legacy brand variants, including `EVERYTHING CAREERS`, `Everything Careers`, and `EVERYTHING_CAREERS`, and replace user-facing/product branding with **topstar.ai** where appropriate.
+- [ ] Review page titles, metadata, emails, error messages, documentation, app descriptions, and OAuth/MCP-facing labels for legacy branding.
+- [ ] Preserve third-party names, historical references, and technical identifiers where changing them would be incorrect; update only actual product branding.
+- [ ] Verify the OAuth consent screen and other affected user-facing pages after the change.
+
+### Confirmed location
+
+- `app/oauth/authorize/page.tsx` contains the exact heading: `Connect EVERYTHING CAREERS to ChatGPT`.
+- The screenshot provided on 2026-11-29 shows this heading on the OAuth authorization/consent screen.
+
+### Acceptance criteria
+
+- Users see **topstar.ai** consistently as the product name, not **EVERYTHING CAREERS**.
+- No unintended legacy branding remains in user-facing product surfaces.
