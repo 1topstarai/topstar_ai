@@ -9,7 +9,7 @@ Method: static review of the recursive Git tree, Next.js page/API routes, landin
 
 The repository contains a working foundation and many backend/MCP capabilities, but it does **not** contain a complete browser-based career platform for either user role. The current web app is primarily a marketing, account, payment hand-off, OAuth-consent and admin shell. Most Fresher and Employer workflows are exposed as ChatGPT/MCP tools rather than as discoverable website pages.
 
-The user-reported “missing pages” concern is therefore supported by the code inventory. The PR branch adds a Fresher profile page, but it still does not provide a full Fresher dashboard or the missing Employer web experience.
+The user-reported “missing pages” concern is supported by the original code inventory. Subsequent commits on the corrections PR branch add a role-aware dashboard entry, initial Fresher and Employer dashboard summary pages, and a checkout-start API. These are first implementation steps, not complete role workspaces or verified payment journeys.
 
 This is a **static code/documentation audit**, not a live browser, real-account, production database, PayU transaction, or ChatGPT-client test. Do not treat any external integration as verified from this audit.
 
@@ -31,7 +31,11 @@ This is a **static code/documentation audit**, not a live browser, real-account,
 
 ### Additional page on the corrections PR branch
 
-- `/profile` — Fresher profile editor (personal/education details, skills and projects). It is not on `main` and is not live until merged and deployed.
+- `/profile` — Fresher profile editor (personal/education details, skills and projects).
+- `/dashboard` — role-aware redirect to the relevant dashboard.
+- `/dashboard/fresher` — initial summary of profile completion, skills, projects, applications, saved jobs, learning paths and access status.
+- `/dashboard/employer` — initial summary of company/subscription status, job listings and application counts.
+- These pages are only on the PR branch and are not live until merged and deployed; they are dashboard foundations, not complete browser workflows.
 
 ### Admin pages found
 
@@ -56,11 +60,11 @@ This is a **static code/documentation audit**, not a live browser, real-account,
 - GitHub OAuth callback.
 - Resume current/document/DOCX APIs.
 - Scheduled expiry job.
-- The corrections PR adds a profile API.
+- The corrections PR adds a profile API and an authenticated plan-checkout start API (`/api/payment/start`).
 
 ## 2. Confirmed user-flow gaps
 
-### P0 — Checkout does not resume after account creation
+### P0 — Checkout continuation has an initial implementation; end-to-end verification remains open
 
 Evidence:
 - Pricing buttons link to `/auth/login?role=fresher` and `/auth/login?role=employer`.
@@ -69,7 +73,7 @@ Evidence:
 - Checkout page requires a pre-created payment ID and single-use token (`p` and `t`). The public pricing buttons do not create those values.
 - The checkout creation functions are part of the payment service/onboarding tool flow; no public browser route was found that creates the checkout and resumes it after sign-up.
 
-Impact: a user can click “Get lifetime access”, create/sign into an account, and land on Connect rather than the intended PayU checkout. This matches the user's report.
+Impact addressed in code: the browser now attempts to resume the chosen plan after authentication. The full email-confirmation, existing-account, expired-link, provider-failure and PayU production journeys still require automated and browser verification.
 
 Required fix:
 - Preserve a validated plan intent through sign-up, email confirmation and sign-in.
@@ -77,13 +81,13 @@ Required fix:
 - Preserve the plan for existing users too; reject invalid, expired, mismatched or already-consumed intents.
 - Verify with PayU production configuration without making an unintended real charge. Do not claim live payment success until the provider flow is independently verified.
 
-### P0 — No complete Fresher dashboard / career workspace
+### P0 — Fresher dashboard foundation added; full career workspace remains incomplete
 
 Evidence:
 - On `main`, no `/profile` or `/dashboard` page exists.
-- The corrections PR adds `/profile`, but no dashboard/home workspace or navigation hub.
-- Fresher capabilities such as job search, saved jobs, profile, learning paths, courses, lessons, assignments, quizzes/assessments, applications, GitHub evidence and payment status are mainly represented by MCP tools.
-- Browser routes only include the external Explore iframe and resume QR utilities; no browser pages for these capabilities were found.
+- The corrections PR adds `/profile`, `/dashboard` and `/dashboard/fresher` with summary metrics and links to existing profile, Explore and Connect routes.
+- The dashboard reads account-scoped profile, skills, projects, applications, saved jobs, learning-path and entitlement records.
+- Fresher capabilities such as job search details, course/lesson pages, assignments, quizzes, GitHub evidence management, privacy/consent and payment history remain mainly MCP tools or missing browser workflows.
 
 Required pages/workflows:
 - Fresher dashboard with profile completion, access/plan status and next steps.
@@ -94,12 +98,13 @@ Required pages/workflows:
 - Account settings, privacy/visibility and consent history.
 - Payment history/status and help.
 
-### P0 — No complete Employer dashboard / hiring workspace
+### P0 — Employer dashboard foundation added; full hiring workspace remains incomplete
 
 Evidence:
-- No Employer-specific website pages or route group were found.
-- Employer profile/company profile, job posting, job management, applicant review, candidate discovery/shortlisting and subscription operations are present in MCP tool code, not in browser pages.
-- `/admin/employers` is an administrator page, not an Employer dashboard.
+- On `main`, no Employer-specific website pages or route group exist.
+- The corrections PR adds `/dashboard/employer`, showing the signed-in employer's company/subscription status, own job listings, job review states and application counts.
+- Employer profile/company profile, job creation/editing, applicant review, candidate discovery/shortlisting and consent-based sharing still rely on MCP tools rather than a complete browser workflow.
+- `/admin/employers` remains an administrator page, not an Employer dashboard.
 
 Required pages/workflows:
 - Employer onboarding and company profile/verification status.
@@ -275,3 +280,15 @@ This review could inspect the repository source and docs, but could not:
 - run the project locally or execute CI from this GitHub-only review.
 
 These checks remain open and must not be reported as passed.
+
+
+## 7. Follow-up implementation update — 2026-11-30
+
+The corrections PR subsequently added:
+- A plan-aware pricing-to-auth-to-checkout continuation, including a new authenticated server route to create a PayU checkout from server-side plan pricing.
+- A role-aware dashboard route and initial Fresher and Employer dashboard summaries.
+- Dashboard navigation from the Connect and Fresher profile pages.
+- The visible sign-up role label changed from “Job seeker” to “Fresher”.
+- Updated comparison capability marks and a visible list of provider source links on the Connect page.
+
+These additions are not considered release-complete. The checkout path needs automated and browser verification; the dashboards are summary foundations rather than full workspaces; terminology needs a whole-product search; and comparison claims need a final human review. No successful CI run, browser journey, live PayU transaction or production deployment is recorded for this update.
