@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakePayu, call, ctx, mkEmployer, mkUser, webhookParams } from "./helpers";
-import { setPayuClient, verifyResponseHash, checkoutFields, requestHash } from "../lib/payu";
+import { setPayuClient, verifyResponseHash, checkoutFields, requestHash, payuHosts } from "../lib/payu";
 import { handlePayuWebhook, consumeCheckout, refundPayment, updatePricing, getPlans, startRenewal } from "../lib/payments/service";
 import { expireSubscriptions, getEntitlements, hasEmployerAccess, subscriptionActive } from "../lib/entitlements";
 import { getStore } from "../lib/store";
@@ -12,6 +12,32 @@ async function fresherPayment() {
   const [row] = await (await getStore()).select("payments", { id: p.payment_id });
   return { uid, p, row };
 }
+
+
+describe("PayU environment selection", () => {
+  it("uses the live PayU host when Vercel is configured with production", () => {
+    const previous = process.env.PAYU_ENVIRONMENT;
+    process.env.PAYU_ENVIRONMENT = "production";
+    try {
+      expect(payuHosts().pay).toBe("https://secure.payu.in/_payment");
+      expect(payuHosts().api).toBe("https://info.payu.in/merchant/postservice?form=2");
+    } finally {
+      if (previous === undefined) delete process.env.PAYU_ENVIRONMENT;
+      else process.env.PAYU_ENVIRONMENT = previous;
+    }
+  });
+
+  it("continues to use the test host only when explicitly configured for test", () => {
+    const previous = process.env.PAYU_ENVIRONMENT;
+    process.env.PAYU_ENVIRONMENT = "test";
+    try {
+      expect(payuHosts().pay).toBe("https://test.payu.in/_payment");
+    } finally {
+      if (previous === undefined) delete process.env.PAYU_ENVIRONMENT;
+      else process.env.PAYU_ENVIRONMENT = previous;
+    }
+  });
+});
 
 describe("payments: creation", () => {
   it("default promotional prices are INR 399 one-time / INR 3999 annual", async () => {
