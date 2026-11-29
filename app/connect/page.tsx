@@ -26,7 +26,7 @@ export default function Connect() {
         <div className="page-endpoints">{endpoints.map(([label, url]) => <div className="page-endpoint" key={label}><span>{label}</span><code>{url}</code></div>)}</div>
         <div className="page-callout"><strong>Admin endpoint is restricted</strong><p>The admin MCP endpoint requires separate administrator authorization. Do not share its access credentials or attempt to use it as a fresher or employer.</p></div>
       </section>
-      <p className="page-panel-note" style={{ marginTop: 18 }}>Adding a custom app in ChatGPT may require developer mode or a published app. Follow <code>docs/CHATGPT_APP_SETUP.md</code> for the current setup instructions.</p>
+      <p className="page-note" style={{ marginTop: 18 }}>Adding a custom app in ChatGPT may require developer mode or a published app. Follow <code>docs/CHATGPT_APP_SETUP.md</code> for the current setup instructions.</p>
     </main>
   );
 }

@@ -40,7 +40,7 @@ export default function Home() {
           <div className="hero-proof"><span className="proof-icon">✓</span><span>Private by default</span><i /> <span>No resume required to get started</span></div>
         </div>
 
-        <div className="hero-art" aria-label="Illustration of a personalized career path">
+        <div className="hero-art" role="img" aria-label="Illustration of a personalized career path">
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-spark spark-one">✳</div><div className="art-spark spark-two">✦</div>
           <div className="path-card">
