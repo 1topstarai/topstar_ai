@@ -143,7 +143,7 @@ V.assignment=function(d){
 };
 V.evaluation=function(d){
  var out=[el('h1',{text:'Assignment feedback'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('div',{class:'stat-label',text:'PRACTICAL EVIDENCE SCORE'}),el('div',{class:'stat-value',text:String(d.score==null?'—':d.score)+'/100'})]),pill(d.score>=60?'Demonstrated':'More practice needed',d.score>=60?'':'warn')]),el('h2',{text:'Feedback'}),el('p',{text:d.feedback||'No additional feedback provided.'}),el('p',{class:'meta-line',text:'Evaluator: '+(d.evaluator||'rubric')+' · Rubric human-reviewed: '+(d.human_reviewed_rubric?'Yes':'No')})])];
- if(d.rubric&&d.rubric.length){out.push(el('h2',{text:'Rubric breakdown'}));d.rubric.forEach(function(r){out.push(el('section',{class:'card'},[el('div',{class:'card-head'},[el('strong',{text:r.name}),pill((r.earned||0)+'% earned')]),el('p',{class:'meta-line',text:'Weight: '+r.weight+'%'}),r.reason?el('p',{text:r.reason}):null]))})}
+ if(d.rubric&&d.rubric.length){out.push(el('h2',{text:'Rubric breakdown'}));d.rubric.forEach(function(r){out.push(el('section',{class:'card'},[el('div',{class:'card-head'},[el('strong',{text:r.criterion||'Criterion'}),pill((r.earned||0)+'% earned')]),el('p',{class:'meta-line',text:'Weight: '+r.weight+'%'}),r.reason?el('p',{text:r.reason}):null]))})}
  out.push(el('p',{class:'notice',text:'A score of 60 or higher records demonstrated skill evidence under the current rubric. It is not a professional certification or a guarantee of job performance.'}));
  out.push(el('button',{text:'View my skill profile',onclick:function(){call('get_skill_profile',{}).then(function(x){render(x.structuredContent||x)}).catch(function(){})}}));
  return out;
