@@ -16,13 +16,18 @@ function Form() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
+    const pendingRoleKey = "topstar_pending_signup_role";
+    if (mode === "signup") window.localStorage.setItem(pendingRoleKey, role);
+    const pendingRole = window.localStorage.getItem(pendingRoleKey);
+    const roleToPersist = mode === "signup" ? role : (pendingRole === "fresher" || pendingRole === "employer" ? pendingRole : undefined);
     const sb = browserSupabase();
     const r = mode === "signup" ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
     if (r.error) return setMsg(r.error.message);
     const token = r.data.session?.access_token;
-    if (!token) return setMsg("Check your email to confirm your account, then sign in.");
-    const res = await fetch("/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ access_token: token, ...(mode === "signup" ? { role } : {}) }) });
+    if (!token) return setMsg("Check your email to confirm your account, then sign in on this device to finish setting up your selected account type.");
+    const res = await fetch("/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ access_token: token, ...(roleToPersist ? { role: roleToPersist } : {}) }) });
     if (!res.ok) return setMsg(res.status === 403 ? "This account is suspended." : "Could not start a session. Please try again.");
+    if (roleToPersist) window.localStorage.removeItem(pendingRoleKey);
     const next = sp.get("next") ?? "/connect";
     window.location.href = next.startsWith("/") && !next.startsWith("//") ? next : "/connect";
   }
