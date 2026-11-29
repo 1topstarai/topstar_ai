@@ -81,7 +81,7 @@ export async function getCourse(courseId: string, candidateId?: string) {
   return {
     course_id: c.id, title: c.title, status: c.status, generated_by: c.generated_by, reviewed: c.status === "published",
     lessons: lessons.map((l) => ({ lesson_id: l.id, title: l.title, skill: l.skill, minutes: l.minutes, completed: done.has(l.id) })),
-    assignments: assignments.map((a) => ({ assignment_id: a.id, title: a.title, skill: a.skill })),
+    assignments: assignments.map((a) => ({ assignment_id: a.id, title: a.title, skill: a.skill, prompt: a.prompt })),
     progress_percent: lessons.length ? Math.round((done.size / lessons.length) * 100) : 0,
     note: "Lessons alone do not count as demonstrated skill; submit assignments and assessments.",
   };

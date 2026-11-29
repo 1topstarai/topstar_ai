@@ -1,7 +1,12 @@
 "use client";
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { browserSupabase } from "@/lib/supabase/client";
+
+function Brand() {
+  return <Link href="/" className="brand" aria-label="topstar.ai home"><span className="brand-mark">t<span>✳</span></span><span>topstar<span className="brand-dot">.</span>ai</span></Link>;
+}
 
 function Form() {
   const sp = useSearchParams();
@@ -19,24 +24,31 @@ function Form() {
     const res = await fetch("/api/auth/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ access_token: token, role: mode === "signup" ? role : undefined }) });
     if (!res.ok) return setMsg("Could not start a session.");
     const next = sp.get("next") ?? "/connect";
-    window.location.href = next.startsWith("/") && !next.startsWith("//") ? next : "/connect"; // same-origin paths only
+    window.location.href = next.startsWith("/") && !next.startsWith("//") ? next : "/connect";
   }
 
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-8">
-      <h1 className="text-xl font-semibold">{mode === "signup" ? "Create your account" : "Sign in"}</h1>
-      <form onSubmit={submit} className="space-y-3">
-        <label className="block text-sm">Email<input className="mt-1 w-full rounded border p-2" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-        <label className="block text-sm">Password<input className="mt-1 w-full rounded border p-2" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></label>
-        {mode === "signup" && (
-          <fieldset className="text-sm"><legend>I am a</legend>
-            {(["fresher", "employer"] as const).map((r) => <label key={r} className="mr-4"><input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} /> {r}</label>)}
-          </fieldset>
-        )}
-        <button className="w-full rounded bg-blue-600 p-2 text-white">{mode === "signup" ? "Sign up" : "Sign in"}</button>
-        {msg && <p role="alert" className="text-sm text-red-700">{msg}</p>}
-      </form>
-      <button className="text-sm underline" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Have an account? Sign in" : "New here? Create an account"}</button>
+    <main className="auth-shell">
+      <section className="auth-card">
+        <Brand />
+        <h1>{mode === "signup" ? "A good first step." : "Welcome back."}</h1>
+        <p className="auth-intro">{mode === "signup" ? "Create your account and start building a career path that belongs to you." : "Sign in to pick up where you left off."}</p>
+        <form onSubmit={submit} className="auth-form">
+          <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
+          <label>Password<input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="At least 8 characters" /></label>
+          {mode === "signup" && (
+            <fieldset><legend>I’m joining as a</legend>
+              <div className="role-options">
+                {(["fresher", "employer"] as const).map((r) => <label key={r}><input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} /> {r === "fresher" ? "Job seeker" : "Employer"}</label>)}
+              </div>
+            </fieldset>
+          )}
+          <button className="button button-dark">{mode === "signup" ? "Create account" : "Sign in"} <span aria-hidden="true">↗</span></button>
+          {msg && <p role="alert" className="auth-error">{msg}</p>}
+        </form>
+        <button className="auth-toggle" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Already have an account? Sign in" : "New to topstar.ai? Create an account"}</button>
+        <Link href="/" className="auth-back">← Back to home</Link>
+      </section>
     </main>
   );
 }
