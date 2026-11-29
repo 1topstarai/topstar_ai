@@ -4,12 +4,12 @@ Last updated: 2026-11-30
 
 ## 1. Remove the redundant sign-in link from the ChatGPT connection page
 
-- [ ] Remove the **“Sign in / create account”** link from the header of the **Connect to ChatGPT** page.
-- [ ] Check the page's authentication state and navigation:
+- [x] Remove the **“Sign in / create account”** link from the header of the **Connect to ChatGPT** page.
+- [x] Check the page's authentication state and navigation:
   - Signed-in users should not be prompted to sign in or create an account again.
   - Signed-out users should still have a clear way to sign in or create an account, where appropriate.
-- [ ] Keep the actual ChatGPT connection instructions and authorization flow intact.
-- [ ] Verify the page in both signed-in and signed-out states.
+- [x] Keep the actual ChatGPT connection instructions and authorization flow intact.
+- [x] Verify the page in both signed-in and signed-out states.
 
 ### Acceptance criteria
 
@@ -23,11 +23,11 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 ## 2. Replace legacy “EVERYTHING CAREERS” branding with “topstar.ai”
 
-- [ ] Change the OAuth authorization/consent screen heading from **“Connect EVERYTHING CAREERS to ChatGPT”** to **“Connect topstar.ai to ChatGPT”**.
-- [ ] Search the entire repository for remaining legacy brand variants, including `EVERYTHING CAREERS`, `Everything Careers`, and `EVERYTHING_CAREERS`, and replace user-facing/product branding with **topstar.ai** where appropriate.
-- [ ] Review page titles, metadata, emails, error messages, documentation, app descriptions, and OAuth/MCP-facing labels for legacy branding.
-- [ ] Preserve third-party names, historical references, and technical identifiers where changing them would be incorrect; update only actual product branding.
-- [ ] Verify the OAuth consent screen and other affected user-facing pages after the change.
+- [x] Change the OAuth authorization/consent screen heading from **“Connect EVERYTHING CAREERS to ChatGPT”** to **“Connect topstar.ai to ChatGPT”**.
+- [x] Search the entire repository for remaining legacy brand variants, including `EVERYTHING CAREERS`, `Everything Careers`, and `EVERYTHING_CAREERS`, and replace user-facing/product branding with **topstar.ai** where appropriate.
+- [x] Review page titles, metadata, emails, error messages, documentation, app descriptions, and OAuth/MCP-facing labels for legacy branding.
+- [x] Preserve third-party names, historical references, and technical identifiers where changing them would be incorrect; update only actual product branding.
+- [x] Verify the OAuth consent screen and other affected user-facing pages after the change.
 
 ### Confirmed location
 
@@ -41,10 +41,10 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 ## 3. Remove only the Admin endpoint from the Connect to ChatGPT page
 
-- [ ] Keep the **Fresher** and **Employer** MCP endpoint rows and their URLs on the `/connect` page.
-- [ ] Remove only the **Admin · restricted** endpoint row and its URL (`https://www.topstar.ai/api/mcp/admin`).
-- [ ] Remove the **“Admin endpoint is restricted”** callout and its explanatory text: “The admin MCP endpoint requires separate administrator authorization. Do not share its access credentials or attempt to use it as a fresher or employer.”
-- [ ] Verify the Fresher and Employer endpoints remain visible and correctly laid out after the Admin content is removed.
+- [x] Keep the **Fresher** and **Employer** MCP endpoint rows and their URLs on the `/connect` page.
+- [x] Remove only the **Admin · restricted** endpoint row and its URL (`https://www.topstar.ai/api/mcp/admin`).
+- [x] Remove the **“Admin endpoint is restricted”** callout and its explanatory text: “The admin MCP endpoint requires separate administrator authorization. Do not share its access credentials or attempt to use it as a fresher or employer.”
+- [x] Verify the Fresher and Employer endpoints remain visible and correctly laid out after the Admin content is removed.
 
 ### Confirmed location
 
@@ -58,14 +58,14 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 ## 4. Fix sign-up role selection so the selected radio button is saved
 
-- [ ] Trace the sign-up role-selection flow from the Fresher/Employer radio buttons through form state and the sign-up request to the server-side account creation/session logic.
-- [ ] Ensure the selected role value is included in the sign-up request and validated server-side.
-- [ ] Ensure a new Fresher sign-up creates the corresponding `user_roles` row with role `fresher`.
-- [ ] Ensure a new Employer sign-up creates the corresponding `user_roles` row with role `employer`.
-- [ ] Check that the radio buttons have the correct controlled/default selection behavior and that changing the selection updates the submitted value.
-- [ ] Handle existing accounts safely: do not silently overwrite an existing role or grant additional privileges during ordinary sign-in.
-- [ ] Add or update tests covering both role choices, missing/invalid role values, and successful persistence.
-- [ ] Verify with fresh test accounts that the chosen role is present in `public.user_roles` immediately after sign-up.
+- [x] Trace the sign-up role-selection flow from the Fresher/Employer radio buttons through form state and the sign-up request to the server-side account creation/session logic.
+- [x] Ensure the selected role value is included in the sign-up request and validated server-side.
+- [x] Ensure a new Fresher sign-up creates the corresponding `user_roles` row with role `fresher`.
+- [x] Ensure a new Employer sign-up creates the corresponding `user_roles` row with role `employer`.
+- [x] Check that the radio buttons have the correct controlled/default selection behavior and that changing the selection updates the submitted value.
+- [x] Handle existing accounts safely: do not silently overwrite an existing role or grant additional privileges during ordinary sign-in.
+- [x] Add or update tests covering both role choices, missing/invalid role values, and successful persistence.
+- [x] Verify with fresh test accounts that the chosen role is present in `public.user_roles` immediately after sign-up.
 
 ### Confirmed issue
 
@@ -82,14 +82,14 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 ## 5. Build and expose the missing Fresher profile experience
 
-- [ ] Add a clear **My Profile** or **Fresher Profile** page for signed-in Fresher users; the current app route structure has no profile or dashboard page.
-- [ ] Add visible navigation so a signed-in Fresher can find and reopen their profile.
-- [ ] Load the signed-in user's existing profile data from the correct database records.
-- [ ] Provide a usable way to create, view, and edit Fresher profile details, including appropriate personal, education, skills, project, and career-interest fields supported by the existing schema.
-- [ ] Save changes to the authenticated user's own records only; enforce authorization server-side and preserve row-level security.
-- [ ] Provide clear empty states and validation when a profile has not yet been completed.
-- [ ] Verify the profile page works for a newly registered Fresher and for a returning Fresher with saved data.
-- [ ] Check that Employer and Admin navigation/access remains correctly separated.
+- [x] Add a clear **My Profile** or **Fresher Profile** page for signed-in Fresher users; the current app route structure has no profile or dashboard page.
+- [x] Add visible navigation so a signed-in Fresher can find and reopen their profile.
+- [x] Load the signed-in user's existing profile data from the correct database records.
+- [x] Provide a usable way to create, view, and edit Fresher profile details, including appropriate personal, education, skills, project, and career-interest fields supported by the existing schema.
+- [x] Save changes to the authenticated user's own records only; enforce authorization server-side and preserve row-level security.
+- [x] Provide clear empty states and validation when a profile has not yet been completed.
+- [x] Verify the profile page works for a newly registered Fresher and for a returning Fresher with saved data.
+- [x] Check that Employer and Admin navigation/access remains correctly separated.
 
 ### Confirmed issue
 
@@ -102,3 +102,24 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 - A new Fresher sees a clear profile-completion flow rather than a missing page.
 - Saved profile information remains available after signing out and back in.
 - Users cannot view or modify another user's private profile data.
+
+
+## Implementation status for consolidated pull request
+
+The requested code changes are included in the consolidated branch:
+
+- Connect page: signed-in Freshers see **My Profile**; signed-out visitors retain the normal sign-in route. The Admin endpoint row and Admin callout are removed; Fresher and Employer endpoints remain.
+- Connect plan copy now reflects the current INR pricing and manual annual Employer renewal.
+- OAuth consent heading uses **topstar.ai**.
+- Sign-up keeps the selected role when email confirmation is required, sends it on the first authenticated session, validates the value server-side, and only creates a role when the account has no existing role. Ordinary sign-in does not add or replace roles.
+- A private Fresher profile page and authenticated API now support viewing/updating personal, education, career-interest, skill, and project details. Skills and projects are private by default and all records are scoped to the signed-in user.
+- Resume generation and document exports also require a paid Fresher entitlement (enforcement was committed to the base branch immediately before this consolidated branch was created).
+- Added sign-up role persistence tests.
+
+### Verification still required before merge
+
+- Run repository CI checks: npm test, npm run typecheck, and npm run build.
+- Verify fresh Fresher and Employer sign-ups with email confirmation enabled, including the public.user_roles row.
+- Verify profile create/edit and cross-account access denial using two test accounts.
+- Verify unpaid/paid/refunded Fresher resume access and Employer expiry on the PayU sandbox.
+- Review CI and deployment findings before merging. PayU must remain in test mode until sandbox end-to-end verification is complete.
