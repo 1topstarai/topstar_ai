@@ -18,18 +18,18 @@ const platforms = [
 ];
 
 const comparison = [
-  { feature: "Job search & discovery", values: ["yes", "yes", "yes", "yes", "yes", "some", "some", "some", "some", "some"] },
+  { feature: "Job search & discovery", values: ["yes", "yes", "yes", "yes", "yes", "no", "no", "no", "some", "no"] },
   { feature: "Fresher / entry-level focus", values: ["yes", "some", "yes", "some", "yes", "some", "some", "some", "some", "some"] },
-  { feature: "Internship discovery", values: ["some", "some", "some", "some", "yes", "no", "no", "no", "no", "no"] },
+  { feature: "Internship discovery", values: ["yes", "yes", "some", "some", "yes", "no", "no", "no", "no", "no"] },
   { feature: "Employer recruitment tools", values: ["yes", "yes", "yes", "yes", "yes", "no", "no", "no", "no", "no"] },
   { feature: "Professional profile", values: ["yes", "yes", "yes", "some", "yes", "some", "some", "some", "some", "some"] },
   { feature: "Resume support", values: ["yes", "some", "yes", "yes", "yes", "some", "some", "some", "some", "some"] },
   { feature: "Online courses", values: ["some", "yes", "some", "some", "yes", "yes", "yes", "yes", "yes", "yes"] },
   { feature: "University-backed learning", values: ["no", "no", "no", "no", "no", "yes", "no", "yes", "some", "yes"] },
-  { feature: "Professional certificates", values: ["some", "some", "some", "some", "some", "yes", "some", "yes", "yes", "some"] },
-  { feature: "Technology & coding education", values: ["some", "some", "some", "some", "some", "yes", "yes", "yes", "yes", "yes"] },
-  { feature: "Career development resources", values: ["yes", "yes", "some", "some", "yes", "yes", "some", "yes", "yes", "yes"] },
-  { feature: "AI-assisted career workflows", values: ["yes", "some", "some", "some", "some", "some", "some", "some", "some", "some"] },
+  { feature: "Professional certificates", values: ["some", "yes", "some", "some", "yes", "yes", "some", "yes", "yes", "some"] },
+  { feature: "Technology & coding education", values: ["some", "yes", "some", "some", "yes", "yes", "yes", "yes", "yes", "yes"] },
+  { feature: "Career development resources", values: ["yes", "yes", "yes", "yes", "yes", "yes", "some", "yes", "yes", "some"] },
+  { feature: "AI-assisted career workflows", values: ["yes", "some", "some", "yes", "some", "some", "some", "some", "some", "some"] },
   { feature: "ChatGPT integration", values: ["yes", "no", "no", "no", "no", "no", "no", "no", "no", "no"] },
 ];
 
@@ -78,7 +78,7 @@ export default async function Connect() {
             <tbody>{comparison.map((row) => <tr key={row.feature}><th scope="row">{row.feature}</th>{row.values.map((value, index) => <td key={platforms[index].name}><CapabilityMark value={value} /></td>)}</tr>)}</tbody>
           </table>
         </div>
-        <p className="comparison-footnote">Indicative, high-level comparison of core and supporting capabilities, not an exhaustive feature audit. Offerings vary by country, subscription and product updates. A dash means the capability is not a core focus, not necessarily that no related feature exists. Check each provider for current features and terms.</p>
+        <p className="comparison-footnote">Indicative comparison reviewed against provider-published product information on 30 November 2026. Marks describe the platform's broad public offering, not every plan, region or partner integration. A dash means not a core product focus, not proof that no related feature exists. Verify current availability and terms with each provider. Sources reviewed: LinkedIn Jobs and Learning; Naukri jobseeker and recruiter products; Indeed employer tools; Internshala internship/training information; Coursera course catalogue; Udemy course catalogue; edX course catalogue; Udacity Nanodegree and career services; SWAYAM course and certificate FAQs.</p>
         <div className="comparison-cta">
           <strong>Learn. Prepare. Connect. Grow.</strong>
           <p>Explore Topstar AI’s supported career and hiring workflows for Freshers and Employers.</p>
