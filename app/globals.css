@@ -171,7 +171,3 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 button:disabled{cursor:not-allowed;opacity:.55}
 ::selection{background:#dcebc9;color:#20352a}
 @media(max-width:680px){.page-frame{padding:28px 18px 48px}.page-intro{padding:28px 0 20px}.page-intro h1{font-size:36px}.page-grid,.page-steps{grid-template-columns:1fr}.page-panel-wide{grid-column:auto}.page-panel{padding:17px}.page-endpoint{align-items:flex-start;flex-direction:column;gap:6px}.page-endpoint code{text-align:left}.page-history-list li{grid-template-columns:1fr}.page-history-list span{text-align:left}}
-
-.skip-link{position:fixed;z-index:1000;top:10px;left:10px;transform:translateY(-160%);padding:11px 15px;background:#fff;border:2px solid var(--focus);border-radius:7px;color:var(--ink);font-size:12px;font-weight:800;box-shadow:var(--shadow-soft)}
-.skip-link:focus{transform:translateY(0)}
-#main-content:focus{outline:none}
