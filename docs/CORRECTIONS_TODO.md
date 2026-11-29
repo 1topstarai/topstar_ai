@@ -145,29 +145,40 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 ## 8. Audit all product journeys and identify/build missing pages
 
-- [ ] Inventory every page and route that exists in the application, including public pages, authenticated Fresher pages, Employer pages, Admin pages, payment pages, OAuth/ChatGPT connection pages, and error/empty states.
-- [ ] Inventory every visible navigation item, button, CTA, form submission, and deep link; verify each leads to an existing page or a working action.
-- [ ] Map the complete user journeys for a visitor, new Fresher, returning Fresher, new Employer, returning Employer, and Admin. Include sign-up, email confirmation, sign-in, sign-out, password recovery, profile completion, Explore/job discovery, resume creation/export, employer onboarding, job posting/management, candidate discovery, subscription/renewal, payment success/failure/cancel/return, refunds, and ChatGPT/MCP connection.
-- [ ] Identify promised features or navigation destinations that have no corresponding page, are placeholders, are inaccessible after sign-in, or end at a dead end.
-- [ ] Create a gap list with the missing page/flow, intended user/role, entry point, required data/actions, access rules, and priority.
-- [ ] Build the missing pages and connect them to navigation and the relevant backend actions; do not add decorative links or buttons that do not work.
-- [ ] Ensure each role sees only its permitted pages and actions; protect all server actions and APIs independently of page visibility.
-- [ ] Add loading, empty, validation, success, failure, and unauthorized states for important journeys.
-- [ ] Test each complete journey from its entry point to its intended outcome on desktop and mobile, including direct URL access and refresh.
-- [ ] Update this checklist with the actual discovered route/page gaps and mark items complete only after implementation and verification.
+- [x] Inventory the Next.js page and API routes on `main` and the corrections branch.
+- [x] Review the landing, Explore, sign-in/sign-up, Connect, pricing, checkout/return, profile (PR branch), admin pages, MCP Fresher/Employer/Admin tool modules, architecture and testing documentation.
+- [x] Map the intended Visitor, Fresher, Employer, Admin, payment and ChatGPT connection journeys at source-code level.
+- [x] Record confirmed missing pages, incomplete journeys, external dependencies, priorities and release gates in [PRODUCT_FLOW_AUDIT.md](./PRODUCT_FLOW_AUDIT.md).
+- [ ] Build the missing pages and connect them to navigation and the relevant backend actions.
+- [ ] Ensure each role sees only its permitted pages and actions; protect server actions and APIs independently of page visibility.
+- [ ] Add loading, empty, validation, success, failure and unauthorized states for important journeys.
+- [ ] Run browser tests for complete journeys on desktop and mobile, including direct URL access and refresh.
+- [ ] Complete external integration tests for Supabase, PayU, the Explore iframe and a real ChatGPT client.
+- [ ] Mark implementation and verification items complete only after evidence is available.
 
-### Confirmed concern
+### Confirmed audit findings
 
-- The user reports that several pages appear to be missing and has asked for the other product flows to be checked, not just the payment flow.
-- The current review has already found that pricing currently sends users to account creation, but the live sign-up flow defaults to `/connect` rather than resuming the selected checkout plan.
-- The user also reported that no Fresher profile/dashboard was available in the live app; a profile page has been added to the unmerged corrections branch, not yet deployed.
+- The repository has a small website route set compared with the advertised platform. Most Fresher and Employer functionality is provided through MCP tools rather than first-party website pages.
+- On `main`, no Fresher profile/dashboard page exists. The corrections PR adds `/profile`, but not a dashboard/workspace.
+- No Employer dashboard, company profile, job-management, applicant pipeline or candidate-discovery web pages exist; those capabilities are primarily MCP tools.
+- Pricing → sign-up/sign-in → checkout is broken as a browser journey: successful authentication defaults to `/connect`, and the plan intent is not carried into creation of the secure checkout link.
+- The Explore page is an iframe to a separately hosted GitHub Pages site; its runtime availability and integration with the same user/account data are not verified.
+- The website has no password recovery/reset, resend-confirmation, account settings, user-facing data export/deletion, privacy/consent management or notification inbox pages in the route inventory.
+- The resume APIs and QR utilities exist, but the architecture documentation says there is no resume upload flow wired to Supabase Storage and no first-party resume builder/library page.
+- Payment return is a thin latest-status page; there is no full payment history/failure/retry/renewal browser workflow.
+- Architecture documentation states notifications are stored but not delivered, and candidate export/deletion requests are not implemented.
+- Real ChatGPT-client behavior, production PayU behavior and full Supabase migration application are explicitly unverified in repository docs.
+
+### Audit scope limitation
+
+This is a static source and documentation audit. It does not prove live production behavior, browser compatibility, actual database state, PayU transaction behavior, external Explore availability or ChatGPT-client operation. See the audit report for the full route inventory, role-flow matrix, gap descriptions and test gates.
 
 ### Acceptance criteria
 
 - Every visible navigation item and CTA has a working destination/action.
 - Each supported role has a complete, discoverable journey for the features advertised to that role.
-- No page is marked complete merely because a route exists; its data, permissions, actions, and error states are verified.
-- A written, prioritized list of missing pages is included in this PR and each agreed gap is either implemented or explicitly documented with a reason and follow-up.
+- No page is marked complete merely because a route exists; its data, permissions, actions and error states are verified.
+- Missing pages are implemented or explicitly deferred with a reason and follow-up.
 
 ## Implementation status for consolidated pull request
 
