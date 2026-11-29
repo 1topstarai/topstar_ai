@@ -45,7 +45,12 @@ export async function mkDiscoverableCandidate(opts: { showScore?: boolean } = {}
   await call("fresher", "save_candidate_profile", a, { full_name: "Priya Raman", phone: "+91-9000000000", city: "Chennai", preferred_role: "Junior Data Analyst" });
   await call("fresher", "update_privacy_settings", a, { level: "discoverable", show_location: true, show_score: !!opts.showScore });
   const s = await getStore();
-  await s.update("candidate_profiles", { user_id: uid }, { address_detail: "12 Secret Street", resume_path: "resumes/priya.pdf" });
+  await s.update("profiles", { id: uid }, { full_name: "Priya Raman" });
+  const [candidateProfile] = await s.select("candidate_profiles", { user_id: uid });
+  const candidateFields = { city: "Chennai", phone: "+91-9000000000", address_detail: "12 Secret Street", resume_path: "resumes/priya.pdf" };
+  if (candidateProfile) await s.update("candidate_profiles", { user_id: uid }, candidateFields);
+  else await s.insert("candidate_profiles", { user_id: uid, ...candidateFields });
+  await s.update("candidate_visibility_settings", { candidate_id: uid }, { level: "discoverable", show_location: true });
   await s.insert("candidate_skills", { candidate_id: uid, skill: "SQL", level: "demonstrated", score: 90 });
   const [v] = await s.select("candidate_visibility_settings", { candidate_id: uid });
   return { uid, pseudonym: v.pseudonym as string, a };
@@ -53,7 +58,7 @@ export async function mkDiscoverableCandidate(opts: { showScore?: boolean } = {}
 
 /** Fake PayU transport: no network. */
 export class FakePayu extends PayuClient {
-  status = "success"; amount = "10.00"; currency = "USD"; refunds: any[] = []; charges: any[] = []; verifyCalls = 0;
+  status = "success"; amount = "399.00"; currency = "INR"; refunds: any[] = []; charges: any[] = []; verifyCalls = 0;
   async verifyPayment(txnid: string) { this.verifyCalls++; return { status: this.status, amount: this.amount, mihpayid: `mih-${txnid}`, currency: this.currency }; }
   async refund(mihpayid: string, amount: string, token: string) { this.refunds.push({ mihpayid, amount, token }); return { request_id: token, raw: {} }; }
   async chargeRecurring(a: any) { this.charges.push(a); return { status: 1 }; }

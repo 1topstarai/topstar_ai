@@ -9,10 +9,19 @@ export const config = {
     return env("ADMIN_EMAILS").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   },
   get payuEnv() { return env("PAYU_ENVIRONMENT", "test") === "live" ? "live" : "test"; },
-  get payuUsdEnabled() { return env("PAYU_USD_ENABLED") === "true"; },
 };
 
 export const DEFAULT_PRICING = {
-  fresher: { amount_usd: 10, interval: "one_time" as const },
-  employer: { amount_usd: 299, interval: "monthly" as const },
+  fresher: { amount: 999, interval: "one_time" as const },
+  employer: { amount: 9999, interval: "annual" as const },
 };
+
+export const PROMOTIONAL_PRICING = {
+  fresher: 399,
+  employer: 3999,
+  endsAt: "2026-12-04T18:29:59.999Z", // Dec 4, 2026 11:59:59 PM Asia/Kolkata
+};
+
+export function isPromotionActive(now = new Date()) {
+  return now.getTime() <= new Date(PROMOTIONAL_PRICING.endsAt).getTime();
+}

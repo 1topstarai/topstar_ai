@@ -143,7 +143,7 @@ describe("privacy: consent (level 3)", () => {
 
   it("cannot approve fields that were not requested; must choose at least one", async () => {
     const { c, requestId } = await setup();
-    expect((await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["phone"] })).isError).toBe(true);
+    expect((await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["location_detail"] })).isError).toBe(true);
     expect((await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: [] })).isError).toBe(true);
   });
 
