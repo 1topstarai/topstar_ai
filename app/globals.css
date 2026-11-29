@@ -222,3 +222,14 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .admin-submit:focus-visible,.admin-job-actions button:focus-visible,.admin-control-form input:focus-visible,.admin-control-form textarea:focus-visible,.admin-control-form select:focus-visible{outline:3px solid #9abe70;outline-offset:2px}
 @media(max-width:680px){.admin-weight-grid{grid-template-columns:1fr}.admin-weight-grid>.admin-footnote,.admin-weight-grid>.admin-confirm,.admin-weight-grid>.admin-submit{grid-column:auto}.admin-employer-controls{width:100%;max-width:none}.admin-review-form{width:100%}.admin-topbar{gap:10px}.admin-nav{padding-bottom:4px;scrollbar-width:thin}.admin-nav-link{flex:none}}
 @media(prefers-reduced-motion:reduce){.admin-nav-link,.admin-submit,.admin-job-actions button{transition:none!important}}
+
+/* Time-bounded promotional campaign banner */
+.promo-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 22px;margin:0 0 8px;border:1px solid #3c513d;border-radius:12px;background:linear-gradient(105deg,#17251f,#344c35);color:#fff;text-decoration:none;box-shadow:0 8px 22px rgba(23,37,31,.12)}
+.promo-banner-copy{display:grid;gap:5px;min-width:0}.promo-banner-copy strong{font-size:13px;letter-spacing:.15px}.promo-banner-copy>span{font-size:11px;color:#e0ebd9}.promo-banner-copy i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#c5dc8a;margin:0 8px 2px}
+.promo-banner-cta{display:inline-flex;align-items:center;gap:10px;flex:none;padding:9px 12px;border-radius:7px;background:#d8f078;color:#20301f;font-size:11px;font-weight:800}
+.promo-banner:hover .promo-banner-cta{background:#e7f6a8}
+.promo-price{display:flex;align-items:baseline;gap:12px;margin:16px 0 8px!important}.promo-price strong{font-size:34px;letter-spacing:-1.4px;color:#253329}.promo-price del{font-size:15px;color:#899287}.promo-plan-link{display:inline-flex;align-items:center;gap:10px;margin-top:20px;text-decoration:none;justify-content:center}
+.admin-toggle-row{display:flex!important;align-items:center;gap:10px;font-size:13px!important;font-weight:800!important;color:#344537!important;padding:13px 15px;background:#f1f5eb;border:1px solid #e3ead9;border-radius:9px}
+.admin-toggle-row input{width:18px;height:18px;accent-color:#63883e}
+.admin-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:680px){.promo-banner{align-items:flex-start;flex-direction:column;padding:13px 15px;gap:10px}.promo-banner-copy strong{font-size:12px}.promo-banner-copy>span{line-height:1.6}.promo-banner-cta{padding:8px 10px}.admin-date-grid{grid-template-columns:1fr}}

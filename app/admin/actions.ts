@@ -144,3 +144,33 @@ export async function resolveAdminScoreDispute(form: FormData) {
   await audit(u.id, "admin.score_dispute_resolved", id, { status });
   revalidatePath("/admin/scoring");
 }
+
+export async function savePromoBanner(form: FormData) {
+  const u = await admin();
+  if (form.get("confirm") !== "yes") throw new AppError("invalid", "Please confirm the campaign settings before saving");
+  const enabled = form.get("enabled") === "on";
+  const headline = String(form.get("headline") ?? "").trim();
+  const startInput = String(form.get("starts_at") ?? "").trim();
+  const endInput = String(form.get("ends_at") ?? "").trim();
+  const destination = String(form.get("destination") ?? "").trim();
+
+  if (headline.length < 10 || headline.length > 140) throw new AppError("invalid", "Banner text must be 10-140 characters");
+  const localDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+  if (!localDateTime.test(startInput) || !localDateTime.test(endInput)) throw new AppError("invalid", "Enter valid start and end dates");
+  const starts_at = `${startInput}:00+05:30`;
+  const ends_at = `${endInput}:59+05:30`;
+  const startMs = Date.parse(starts_at), endMs = Date.parse(ends_at);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs >= endMs) throw new AppError("invalid", "End date and time must be after the start date and time");
+  if (endMs - startMs > 90 * 24 * 60 * 60 * 1000) throw new AppError("invalid", "Banner duration cannot exceed 90 days");
+  if (!destination.startsWith("/") || destination.startsWith("//") || destination.length > 200) throw new AppError("invalid", "Destination must be a safe internal path such as /pricing");
+
+  const value = { enabled, headline, starts_at, ends_at, destination };
+  const s = await getStore();
+  const [existing] = await s.select("platform_settings", { key: "promo_banner" });
+  if (existing) await s.update("platform_settings", { id: existing.id }, { value });
+  else await s.insert("platform_settings", { key: "promo_banner", value });
+  await audit(u.id, "admin.promo_banner_updated", null, value);
+  revalidatePath("/");
+  revalidatePath("/pricing");
+  revalidatePath("/admin/promo-banner");
+}

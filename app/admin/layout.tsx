@@ -15,6 +15,7 @@ const links = [
   ["scoring", "Scoring", "◉"],
   ["payments", "Payments", "＄"],
   ["pricing", "Pricing", "◇"],
+  ["promo-banner", "Promo banner", "✦"],
   ["privacy", "Privacy", "◈"],
 ];
 

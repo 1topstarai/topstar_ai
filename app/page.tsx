@@ -1,4 +1,7 @@
 import Link from "next/link";
+import PromotionBanner from "@/components/PromotionBanner";
+
+export const dynamic = "force-dynamic";
 
 const pathways = [
   { number: "01", title: "Find roles that fit", detail: "Explore real entry-level opportunities matched to the skills you have and the ones you want to build." },
@@ -17,6 +20,7 @@ export default function Home() {
     <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <main id="main-content" tabIndex={-1} className="site-shell">
+      <PromotionBanner />
       <header className="top-nav">
         <Brand />
         <nav className="nav-links" aria-label="Main navigation">
