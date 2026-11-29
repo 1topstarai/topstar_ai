@@ -77,6 +77,24 @@ describe("payments: webhook", () => {
     expect((await getEntitlements(uid)).fresher_access).toBe(true);
   });
 
+  it("does not consume a webhook event when PayU verification is temporarily unavailable", async () => {
+    const { uid, row } = await fresherPayment();
+    const unavailable = new FakePayu();
+    unavailable.verifyPayment = async () => null;
+    setPayuClient(unavailable);
+    const w = webhookParams({ txnid: row.provider_txn_id, amount: "10.00" });
+    await expect(handlePayuWebhook(w)).rejects.toThrow(/verify transaction/i);
+    expect(await (await getStore()).select("payment_events")).toHaveLength(0);
+    expect((await getEntitlements(uid)).fresher_access).toBe(false);
+
+    const recovered = new FakePayu();
+    setPayuClient(recovered);
+    expect(await handlePayuWebhook(w)).toMatchObject({ activated: true });
+    expect(recovered.verifyCalls).toBe(1);
+    expect((await getEntitlements(uid)).fresher_access).toBe(true);
+    expect(await (await getStore()).select("payment_events")).toHaveLength(1);
+  });
+
   it("duplicate webhooks are idempotent", async () => {
     const { row } = await fresherPayment();
     const fake = new FakePayu(); setPayuClient(fake);

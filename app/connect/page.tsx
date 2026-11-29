@@ -7,7 +7,7 @@ export default function Connect() {
       <h1 className="text-2xl font-semibold">Connect to ChatGPT</h1>
       <ol className="list-decimal space-y-2 pl-6">
         <li>Create an account and sign in on this site.</li>
-        <li>In ChatGPT, add the EVERYTHING CAREERS app (see below). ChatGPT will open a sign-in/consent page on this site.</li>
+        <li>In ChatGPT, add the topstar.ai app (see below). ChatGPT will open a sign-in/consent page on this site.</li>
         <li>Approve. ChatGPT receives a short-lived, account-specific token via OAuth with PKCE. You never copy a secret.</li>
         <li>Pay inside ChatGPT (fresher USD 10 one-time, employer USD 299/month) and start using the platform.</li>
       </ol>

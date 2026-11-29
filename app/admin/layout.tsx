@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin · EVERYTHING CAREERS", robots: { index: false } };
+export const metadata = { title: "Admin · topstar.ai", robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const u = await currentUser();

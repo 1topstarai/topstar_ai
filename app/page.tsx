@@ -3,11 +3,11 @@ import Link from "next/link";
 export default function Home() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <h1 className="text-3xl font-bold">EVERYTHING CAREERS</h1>
+      <h1 className="text-3xl font-bold">topstar.ai</h1>
       <p className="text-xl">Find your next opportunity.</p>
       <p className="opacity-75">Discover jobs. Build skills. Prove what you can do.</p>
       <p>
-        EVERYTHING CAREERS runs inside ChatGPT. Create your account here, pay for access, then connect it to ChatGPT with one click — no keys or tokens to copy.
+        topstar.ai runs inside ChatGPT. Create your account here, pay for access, then connect it to ChatGPT with one click — no keys or tokens to copy.
         You own your identity: employers see only a random candidate ID and demonstrated skills until you approve a specific request.
       </p>
       <div className="flex flex-wrap gap-3">

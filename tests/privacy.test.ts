@@ -14,10 +14,36 @@ describe("privacy: private by default", () => {
 
   it("registering/paying/saving profile does not make a candidate discoverable", async () => {
     const uid = await mkUser("fresher"); await payFresher(uid);
-    await call("fresher", "save_candidate_profile", ctx(uid, "fresher"), { full_name: "X Y", city: "Chennai" });
+    await call("fresher", "save_candidate_profile", ctx(uid, "fresher"), { city: "Chennai", country: "India" });
     const e = await mkEmployer();
     const r = await call("employer", "search_anonymous_candidates", ctx(e.uid, "employer"), {});
     expect(r.structuredContent!.candidates).toEqual([]);
+  });
+
+  it("saves the short fresher profile without collecting a name, and keeps education details out of anonymous discovery", async () => {
+    const c = await mkDiscoverableCandidate();
+    const saved = await call("fresher", "save_candidate_profile", c.a, {
+      age: 22, gender: "prefer_not_to_say", country: "India", city: "Chennai",
+      college_name: "Example Engineering College", degree: "B.E. Computer Science", cgpa: "8.2/10",
+      preferred_role: "Software Developer", language: "ta",
+      internship_experience: "ABC Tech - Intern", certifications: "Cloud Fundamentals",
+    });
+    expect(saved.isError).toBeUndefined();
+    const own = await call("fresher", "get_candidate_profile", c.a);
+    expect(own.structuredContent!.profile).toMatchObject({
+      age: 22, country: "India", city: "Chennai", college_name: "Example Engineering College",
+      degree: "B.E. Computer Science", cgpa: "8.2/10", internship_experience: "ABC Tech - Intern",
+      certifications: "Cloud Fundamentals",
+    });
+    expect((own.structuredContent!.profile as any).full_name).toBeUndefined();
+    const e = await mkEmployer();
+    const anonymous = await call("employer", "get_anonymous_candidate_skills", ctx(e.uid, "employer"), { candidate_id: c.pseudonym });
+    expect(JSON.stringify(anonymous)).not.toContain("Example Engineering College");
+    expect(JSON.stringify(anonymous)).not.toContain("8.2/10");
+    expect(JSON.stringify(anonymous)).not.toContain("ABC Tech");
+    expect(JSON.stringify(anonymous)).not.toContain("Cloud Fundamentals");
+    expect(JSON.stringify(anonymous)).not.toContain('"age":22');
+    expect(JSON.stringify(anonymous)).not.toContain('"gender":"prefer_not_to_say"');
   });
 
   it("employer cannot fetch a private candidate by pseudonym", async () => {
@@ -85,7 +111,7 @@ describe("privacy: consent (level 3)", () => {
     const c = await mkDiscoverableCandidate();
     const e1 = await mkEmployer(); const e2 = await mkEmployer();
     const req = await call("employer", "request_candidate_introduction", ctx(e1.uid, "employer"), {
-      candidate_id: c.pseudonym, fields: ["full_name", "email", "resume"], reason: "Junior analyst opening", purpose: "Interview scheduling",
+      candidate_id: c.pseudonym, fields: ["full_name", "email", "phone"], reason: "Junior analyst opening", purpose: "Interview scheduling",
     });
     return { c, e1, e2, requestId: (req.structuredContent as any).request_id as string };
   }
@@ -102,7 +128,7 @@ describe("privacy: consent (level 3)", () => {
   it("candidate sees employer, company, verification, job fields, reason, purpose, expiry", async () => {
     const { c } = await setup();
     const r = await call("fresher", "get_employer_share_requests", c.a);
-    expect((r.structuredContent!.requests as any[])[0]).toMatchObject({ company: "Acme Ltd", employer_verified: true, status: "pending", requested_fields: ["full_name", "email", "resume"], purpose: "Interview scheduling" });
+    expect((r.structuredContent!.requests as any[])[0]).toMatchObject({ company: "Acme Ltd", employer_verified: true, status: "pending", requested_fields: ["full_name", "email", "phone"], purpose: "Interview scheduling" });
     expect((r.structuredContent!.requests as any[])[0].expires_at).toBeTruthy();
   });
 
@@ -112,7 +138,7 @@ describe("privacy: consent (level 3)", () => {
     const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym });
     const p = r.structuredContent!.profile as any;
     expect(p.full_name).toBe("Priya Raman");
-    expect(p.email).toBeUndefined(); expect(p.resume).toBeUndefined(); expect(p.phone).toBeUndefined();
+    expect(p.email).toBeUndefined(); expect(p.phone).toBeUndefined();
   });
 
   it("cannot approve fields that were not requested; must choose at least one", async () => {
@@ -171,7 +197,7 @@ describe("privacy: consent (level 3)", () => {
 
   it("only whitelisted fields can be requested (no private repos/history)", async () => {
     const c = await mkDiscoverableCandidate(); const e = await mkEmployer();
-    const r = await call("employer", "request_candidate_introduction", ctx(e.uid, "employer"), { candidate_id: c.pseudonym, fields: ["conversation_history", "private_repositories"], reason: "because", purpose: "hiring now" });
+    const r = await call("employer", "request_candidate_introduction", ctx(e.uid, "employer"), { candidate_id: c.pseudonym, fields: ["age", "gender", "resume", "conversation_history", "private_repositories"], reason: "because", purpose: "hiring now" });
     expect(r.isError).toBe(true);
   });
 });

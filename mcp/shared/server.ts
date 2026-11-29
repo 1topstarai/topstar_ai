@@ -9,8 +9,8 @@ import { AppError } from "../../lib/errors";
 export const resourceMetadataUrl = (ns: Namespace) => `${config.appUrl}/.well-known/oauth-protected-resource/api/mcp/${ns}`;
 
 export function buildServer(ns: Namespace, tools: ToolDef[], auth: AuthContext | null) {
-  const server = new McpServer({ name: `everything-careers-${ns}`, version: "0.1.0" });
-  server.registerResource("careers-widget", WIDGET_URI, { mimeType: WIDGET_MIME, description: "EVERYTHING CAREERS interface", _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }, async () => ({
+  const server = new McpServer({ name: `topstar-ai-${ns}`, version: "0.1.0" });
+  server.registerResource("careers-widget", WIDGET_URI, { mimeType: WIDGET_MIME, description: "topstar.ai interface", _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }, async () => ({
     contents: [{ uri: WIDGET_URI, mimeType: WIDGET_MIME, text: WIDGET_HTML }],
   }));
   for (const t of tools) {

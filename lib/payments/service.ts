@@ -65,19 +65,39 @@ export async function consumeCheckout(paymentId: string, token: string) {
   const recurring = p.kind === "employer" ? { startDate: new Date().toISOString().slice(0, 10), endDate: new Date(Date.now() + 5 * 365 * 864e5).toISOString().slice(0, 10) } : undefined;
   return checkoutFields({
     txnid: p.provider_txn_id, amount: Number(p.amount_usd).toFixed(2),
-    productinfo: p.kind === "fresher" ? "Everything Careers Fresher Access" : "Everything Careers Employer Plan",
+    productinfo: p.kind === "fresher" ? "topstar.ai Fresher Access" : "topstar.ai Employer Plan",
     firstname: p.payer_name || "User", email: p.payer_email, udf: [p.kind],
     surl: `${config.appUrl}/payment/return`, furl: `${config.appUrl}/payment/return`, recurring,
   });
 }
 
 /**
- * PayU server-to-server callback. Order: verify hash -> dedupe event -> independently verify with PayU
- * -> check amount/currency -> apply. A browser redirect never reaches this path.
+ * PayU server-to-server callback. Verify the signature and PayU transaction before recording
+ * the event as handled. A temporary PayU verification outage must not consume the event ID:
+ * PayU may retry the same notification after the outage. Browser redirects never reach this path.
  */
 export async function handlePayuWebhook(params: Record<string, string>) {
   if (!verifyResponseHash(params)) throw new AppError("forbidden", "Invalid webhook hash");
   const s = await getStore();
+  const [pay] = await s.select("payments", { provider: "payu", provider_txn_id: params.txnid });
+  if (!pay) {
+    const eventId = `${params.mihpayid ?? "none"}:${params.txnid}:${params.status}`;
+    try {
+      await s.insert("payment_events", { provider: "payu", provider_event_id: eventId, txnid: params.txnid, status: params.status, payload: params });
+    } catch (e) {
+      if (e instanceof UniqueViolation) return { duplicate: true };
+      throw e;
+    }
+    return { ignored: "unknown_txn" };
+  }
+  if (pay.status === "succeeded") return { duplicate: true };
+
+  // Do not persist the dedupe marker until PayU has independently confirmed the transaction.
+  const verified = await payu().verifyPayment(params.txnid);
+  if (!verified) throw new AppError("unavailable", "Could not verify transaction with PayU");
+  if (Math.abs(Number(verified.amount) - Number(pay.amount_usd)) > 0.001 || (verified.currency && verified.currency !== "USD"))
+    throw new AppError("forbidden", "Verified amount/currency mismatch");
+
   const eventId = `${params.mihpayid ?? "none"}:${params.txnid}:${params.status}`;
   try {
     await s.insert("payment_events", { provider: "payu", provider_event_id: eventId, txnid: params.txnid, status: params.status, payload: params });
@@ -85,18 +105,16 @@ export async function handlePayuWebhook(params: Record<string, string>) {
     if (e instanceof UniqueViolation) return { duplicate: true };
     throw e;
   }
-  const [pay] = await s.select("payments", { provider: "payu", provider_txn_id: params.txnid });
-  if (!pay) return { ignored: "unknown_txn" };
-  if (pay.status === "succeeded") return { duplicate: true };
 
-  const verified = await payu().verifyPayment(params.txnid);
-  if (!verified) throw new AppError("unavailable", "Could not verify transaction with PayU");
-  if (Math.abs(Number(verified.amount) - Number(pay.amount_usd)) > 0.001 || (verified.currency && verified.currency !== "USD"))
-    throw new AppError("forbidden", "Verified amount/currency mismatch");
-
-  if (verified.status === "success") return applySuccess(pay, verified.mihpayid);
-  if (["failure", "failed", "userCancelled", "bounced"].includes(verified.status)) return applyFailure(pay);
-  return { pending: true };
+  try {
+    if (verified.status === "success") return await applySuccess(pay, verified.mihpayid);
+    if (["failure", "failed", "userCancelled", "bounced"].includes(verified.status)) return await applyFailure(pay);
+    return { pending: true };
+  } catch (e) {
+    // If local processing fails after verification, release the dedupe marker so a retry can recover.
+    await s.delete("payment_events", { provider: "payu", provider_event_id: eventId }).catch(() => undefined);
+    throw e;
+  }
 }
 
 async function applySuccess(pay: any, mihpayid: string) {

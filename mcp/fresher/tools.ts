@@ -35,25 +35,32 @@ export const fresherTools: ToolDef[] = [
     }, { view: "saved" }),
   F("get_job_details", "Get the full details and requirements of one job.", { job_id: z.string().uuid() },
     async (_c: any, a: any) => ({ job: await publicJob(await getJob(a.job_id)) }), { ...ro, view: "job" }),
-  F("save_candidate_profile", "Create or update your private candidate profile. Nothing here is visible to employers unless you choose to share it.",
+  F("save_candidate_profile", "Create or update your private, resume-free fresher profile. Name, email, phone, age and gender are not part of employer discovery. College, CGPA, internships and certifications stay private unless you approve a specific employer request.",
     {
-      full_name: z.string().max(120).optional(), phone: z.string().max(30).optional(), city: z.string().max(80).optional(), education_category: z.string().max(80).optional(),
-      education_details: z.string().max(1000).optional(), preferred_role: z.string().max(120).optional(), language: z.enum(LANGS).optional(),
+      age: z.number().int().min(16).max(100).optional(), gender: z.string().max(40).optional(),
+      country: z.string().max(80).optional(), city: z.string().max(80).optional(),
+      college_name: z.string().max(180).optional(), degree: z.string().max(120).optional(), cgpa: z.string().max(24).optional(),
+      preferred_role: z.string().max(120).optional(), language: z.enum(LANGS).optional(),
+      internship_experience: z.string().max(1500).optional(), certifications: z.string().max(1500).optional(),
+      education_category: z.string().max(80).optional(), education_details: z.string().max(1000).optional(),
       availability: z.string().max(80).optional(), skills: z.array(z.string().max(60)).max(50).optional(),
     },
     async (ctx: any, a: any) => {
       const s = await getStore(); await profile(ctx.userId);
-      const { skills, full_name, ...rest } = a;
+      const { skills, ...rest } = a;
       await s.update("candidate_profiles", { user_id: ctx.userId }, rest);
-      if (full_name) await s.update("profiles", { id: ctx.userId }, { full_name });
       for (const k of skills ?? []) await L.upsertSkill(ctx.userId, k, "claimed", null); // self-declared only
       if (rest.preferred_role) await C.updateVisibility(ctx.userId, {}).then(() => s.update("candidate_visibility_settings", { candidate_id: ctx.userId }, { preferred_role: rest.preferred_role }));
-      return { saved: true, note: "Self-declared skills are marked 'claimed' until you demonstrate them." };
+      return { saved: true, note: "Your profile was saved privately. Name and contact details are not collected in this profile form." };
     }, { view: "profile" }),
   F("get_candidate_profile", "Read your own full profile.", {},
     async (ctx: any) => {
-      const s = await getStore(); const p = await profile(ctx.userId); const [pr] = await s.select("profiles", { id: ctx.userId });
-      return { profile: { full_name: pr?.full_name, email: pr?.email, ...p, id: undefined, user_id: undefined } };
+      const p = await profile(ctx.userId);
+      // Identity and contact fields are deliberately excluded from the career-profile form response.
+      const privateCareerFields = Object.fromEntries(
+        Object.entries(p).filter(([key]) => !["id", "user_id", "phone", "address_detail", "resume_path", "github_url"].includes(key)),
+      );
+      return { profile: privateCareerFields };
     }, { ...ro, view: "profile" }),
   F("assess_candidate", "Take a short skill assessment. Answers are indexes of chosen options. Passing records an independently assessed skill.",
     { skill: z.string().max(60), answers: z.array(z.number().int().min(0).max(10)).max(20) },

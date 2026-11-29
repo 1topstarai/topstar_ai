@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "EVERYTHING CAREERS",
+  title: "topstar.ai",
   description: "Discover jobs. Build skills. Prove what you can do. A privacy-first career platform inside ChatGPT.",
 };
 

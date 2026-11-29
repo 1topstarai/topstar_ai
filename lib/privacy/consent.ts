@@ -7,7 +7,7 @@ export const CONSENT_POLICY_VERSION = "2026-11-v1";
 
 /** Fields an employer may ask a candidate to share. Anything else is never requestable. */
 export const SHAREABLE_FIELDS = [
-  "full_name", "email", "phone", "resume", "education_details", "location_detail", "github_profile_url", "project_details",
+  "full_name", "email", "phone", "education_details", "location_detail", "github_profile_url", "project_details", "college_name", "degree", "cgpa", "internship_experience", "certifications",
 ] as const;
 
 export async function ensureVisibility(candidateId: string) {
@@ -61,7 +61,7 @@ export async function anonymousView(employerId: string, pseudonym: string) {
   const s = await getStore();
   const [cp] = await s.select("candidate_profiles", { user_id: v.candidate_id });
   const view: Record<string, any> = { candidate_id: v.pseudonym, preferred_role: v.preferred_role ?? cp?.preferred_role ?? null };
-  if (v.show_location) view.general_location = cp?.city ?? null;
+  if (v.show_location) view.general_location = [cp?.city, cp?.country].filter(Boolean).join(", ") || null;
   if (v.show_education_category) view.education_category = cp?.education_category ?? null;
   if (v.show_availability) view.availability = cp?.availability ?? null;
   if (v.show_score) {
@@ -217,8 +217,9 @@ export async function getSharedProfile(employerId: string, pseudonym: string) {
   const [cp] = await s.select("candidate_profiles", { user_id: v.candidate_id });
   const [prof] = await s.select("profiles", { id: v.candidate_id });
   const src: Record<string, any> = {
-    full_name: prof?.full_name, email: prof?.email, phone: cp?.phone, resume: cp?.resume_path,
-    education_details: cp?.education_details, location_detail: cp?.address_detail ?? cp?.city, github_profile_url: cp?.github_url,
+    full_name: prof?.full_name, email: prof?.email, phone: cp?.phone,
+    education_details: cp?.education_details, location_detail: cp?.address_detail ?? [cp?.city, cp?.country].filter(Boolean).join(", "), github_profile_url: cp?.github_url,
+    college_name: cp?.college_name, degree: cp?.degree, cgpa: cp?.cgpa, internship_experience: cp?.internship_experience, certifications: cp?.certifications,
     project_details: (await s.select("candidate_portfolios", { candidate_id: v.candidate_id, public: true })).map((p) => ({ title: p.title, summary: p.summary })),
   };
   const out: Record<string, any> = { candidate_id: v.pseudonym };
