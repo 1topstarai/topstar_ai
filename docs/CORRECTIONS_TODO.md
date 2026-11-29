@@ -217,3 +217,58 @@ The requested code changes are included in the consolidated branch:
 - Users can compare career/job platforms and online learning platforms in one feature matrix.
 - Every tick/partial tick is presented as an indicative capability comparison, not an exhaustive product audit.
 - The existing ChatGPT connection journey remains unchanged.
+
+## 10. Remaining corrections and release verification
+
+These items were identified during the 2026-11-30 review of the committed PR. They are **not complete** merely because they are listed here or because related documentation exists.
+
+### P0 — Complete checkout continuation
+
+- [ ] Preserve the selected Fresher or Employer plan from the pricing page through sign-up, email confirmation and sign-in.
+- [ ] After authentication, create the checkout server-side for the authenticated user and redirect to the correct secure PayU checkout URL.
+- [ ] Support existing signed-in users who choose a plan, and provide safe recovery for expired or failed checkout-link creation.
+- [ ] Validate plan, amount, currency, term and user identity server-side; never trust client-supplied prices.
+- [ ] Verify the full journey without making an unintended live charge. Confirm payment only through the independently verified PayU result.
+
+### P2 — Make Fresher terminology consistent
+
+- [ ] Replace the remaining user-facing "Job seeker" label with "Fresher" where it refers to the candidate account role.
+- [ ] Review sign-up/sign-in, navigation, pricing, profile, Connect, emails, error messages and MCP descriptions for inconsistent candidate-role terminology.
+- [ ] Keep internal role values and authorization checks unchanged.
+- [ ] Verify the visible terminology across the complete Fresher journey.
+
+### P0 — Build the missing role workspaces
+
+- [ ] Build a Fresher dashboard/home page with role-aware navigation and links to the available profile, jobs, learning, resume and account functions.
+- [ ] Build an Employer dashboard/home page with company profile, job management, applicants/candidate workflow and subscription status.
+- [ ] Connect each page to the existing backend actions and data; do not create placeholder controls that do nothing.
+- [ ] Enforce role authorization in server/API handlers, not only by hiding navigation.
+- [ ] Add loading, empty, validation, success, failure and unauthorized states.
+- [ ] Verify Fresher and Employer journeys independently, including direct URL access and attempts to access the other role's pages.
+
+### P1 — Fact-check the comparison matrix
+
+- [ ] Review every ✓, ◐ and — in the /connect comparison matrix against reliable, current information from each named platform.
+- [ ] Check the full platform list: Topstar AI, LinkedIn, Naukri, Indeed, Internshala, Coursera, Udemy, edX, Udacity and SWAYAM.
+- [ ] Distinguish core offerings from supporting features; account for plan, country/market and feature availability where relevant.
+- [ ] Correct unsupported or misleading marks and retain source notes or references for the review.
+- [ ] Recheck desktop/mobile layout, accessibility and the existing Connect instructions after edits.
+
+### P0 — Run tests and verify deployment readiness
+
+- [ ] Run npm test, npm run typecheck, npm run lint, npm run build and npm run check:secrets on the final PR commit.
+- [ ] Fix failures and attach/record the actual results; do not mark a check complete based on a previous run or an assumed result.
+- [ ] Run browser checks for sign-up, email confirmation, Fresher profile, Employer access, checkout continuation and the comparison page on desktop and mobile.
+- [ ] Verify profile isolation and role-based access with separate Fresher and Employer test accounts.
+- [ ] Verify Supabase, Explore, OAuth/MCP and PayU integrations in their appropriate safe test/staging flows. Do not make an unintended production payment.
+- [ ] Confirm the final Vercel deployment is successful after merge and check the deployed user journeys before declaring release complete.
+
+### Acceptance criteria
+
+- Checkout continues to the intended plan after account creation/sign-in.
+- The visible candidate role is consistently called Fresher.
+- Both Fresher and Employer have usable, permission-protected website workspaces.
+- Comparison marks have been checked against current platform capabilities and are presented fairly.
+- Required automated checks and browser/integration verification have recorded passing evidence.
+- A successful deployment and post-deployment smoke test are confirmed before release is called complete.
+
