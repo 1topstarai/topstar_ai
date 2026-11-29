@@ -5,6 +5,9 @@
 ## Primary page
 - https://openwidgets.github.io/topstar_ai/ — Browse current job opportunities and historical daily snapshots.
 
+## Individual job pages
+- Each current listing also has a static, crawlable detail page at `https://openwidgets.github.io/topstar_ai/jobs/{job-id}/`. These pages summarize available listing facts and link to the employer application page.
+
 ## Machine-readable jobs feed
 - https://openwidgets.github.io/topstar_ai/jobs.json — JSON feed containing the current job inventory and permanent dated archive snapshots.
 
