@@ -1,6 +1,6 @@
 # Corrections To-Do
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## 1. Remove the redundant sign-in link from the ChatGPT connection page
 
@@ -55,3 +55,27 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 - The Connect to ChatGPT page continues to display the Fresher and Employer endpoint URLs.
 - The Admin endpoint row and Admin restriction callout are no longer displayed on this page.
+
+## 4. Fix sign-up role selection so the selected radio button is saved
+
+- [ ] Trace the sign-up role-selection flow from the Fresher/Employer radio buttons through form state and the sign-up request to the server-side account creation/session logic.
+- [ ] Ensure the selected role value is included in the sign-up request and validated server-side.
+- [ ] Ensure a new Fresher sign-up creates the corresponding `user_roles` row with role `fresher`.
+- [ ] Ensure a new Employer sign-up creates the corresponding `user_roles` row with role `employer`.
+- [ ] Check that the radio buttons have the correct controlled/default selection behavior and that changing the selection updates the submitted value.
+- [ ] Handle existing accounts safely: do not silently overwrite an existing role or grant additional privileges during ordinary sign-in.
+- [ ] Add or update tests covering both role choices, missing/invalid role values, and successful persistence.
+- [ ] Verify with fresh test accounts that the chosen role is present in `public.user_roles` immediately after sign-up.
+
+### Confirmed issue
+
+- The user selected **Fresher** during sign-up, but the matching row in `public.user_roles` was absent.
+- A Supabase query for the user's account returned `NULL` for `role`.
+- Manually inserting the `fresher` role made the row appear correctly, confirming the database table can store the role; the original sign-up flow still needs to be traced and corrected.
+
+### Acceptance criteria
+
+- Selecting **Fresher** at sign-up reliably saves `fresher` in `public.user_roles`.
+- Selecting **Employer** at sign-up reliably saves `employer` in `public.user_roles`.
+- The selected role is not lost between the radio button, request, and database write.
+- Existing-user sign-in does not accidentally change roles or elevate privileges.
