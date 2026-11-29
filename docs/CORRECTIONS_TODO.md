@@ -263,6 +263,16 @@ These items were identified during the 2026-11-30 review of the committed PR. Th
 - [ ] Verify Supabase, Explore, OAuth/MCP and PayU integrations in their appropriate safe test/staging flows. Do not make an unintended production payment.
 - [ ] Confirm the final Vercel deployment is successful after merge and check the deployed user journeys before declaring release complete.
 
+### Implementation progress recorded on 2026-11-30 (not yet release-verified)
+
+- [x] Pricing links now carry the selected Fresher/Employer plan into authentication.
+- [x] Sign-up/sign-in stores the selected plan across email confirmation and starts checkout through a new authenticated server route using server-side pricing and the signed-in user's role.
+- [x] Sign-up radio label now says "Fresher" instead of "Job seeker". The full-product terminology audit remains open.
+- [x] Added role-aware dashboard routing and initial Fresher/Employer dashboard summary pages with account-scoped data. These are foundations; full job, learning, company and applicant workflows remain open.
+- [x] Updated comparison marks and added links to provider product sources for review. Final feature-by-feature validation remains open.
+- [x] Corrected PayU environment mapping so both "production" and "live" select PayU's production hosts; added automated tests for this mapping. This preserves the owner's existing Vercel setting and does not change any credentials.
+- [ ] Automated tests, typecheck, lint, production build, browser journeys and post-deployment checks have not been run/confirmed for this latest branch head.
+
 ### Acceptance criteria
 
 - Checkout continues to the intended plan after account creation/sign-in.
