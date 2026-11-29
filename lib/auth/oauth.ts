@@ -45,7 +45,7 @@ export async function userScopes(userId: string, email?: string | null): Promise
   const out: Scope[] = [];
   if (roles.includes("fresher")) out.push("careers.fresher");
   if (roles.includes("employer")) out.push("careers.employer");
-  if (roles.includes("admin") || (email && config.adminEmails.includes(email.toLowerCase()))) out.push("careers.admin");
+  if (roles.includes("admin")) out.push("careers.admin");
   return out;
 }
 
@@ -77,45 +77,82 @@ export async function issueAuthorizationCode(userId: string, email: string | nul
 const b64u = (b: Buffer) => b.toString("base64url");
 const pkceOk = (verifier: string, challenge: string) => safeEqual(b64u(Buffer.from(sha256(verifier), "hex")), challenge);
 
-async function mintTokens(userId: string, client_id: string, scopes: string[], resource: string, familyId: string) {
+async function prepareTokenResponse(userId: string, client_id: string, scopes: string[], resource: string) {
   const jti = randomToken(12);
   const access_token = await new SignJWT({ scope: scopes.join(" ") })
     .setProtectedHeader({ alg: "HS256" }).setSubject(userId).setIssuer(config.issuer).setAudience(resource).setJti(jti)
     .setIssuedAt().setExpirationTime(`${ACCESS_TTL_S}s`).sign(key());
   const refresh = randomToken(32);
-  const s = await getStore();
-  await s.insert("oauth_tokens", { jti, user_id: userId, client_id, family_id: familyId, refresh_hash: sha256(refresh), scopes, resource, revoked: false, refresh_expires_at: new Date(Date.now() + REFRESH_TTL_S * 1000).toISOString(), refresh_used: false });
-  return { access_token, token_type: "Bearer", expires_in: ACCESS_TTL_S, refresh_token: refresh, scope: scopes.join(" ") };
+  return {
+    response: { access_token, token_type: "Bearer", expires_in: ACCESS_TTL_S, refresh_token: refresh, scope: scopes.join(" ") },
+    jti,
+    refreshHash: sha256(refresh),
+    refreshExpiresAt: new Date(Date.now() + REFRESH_TTL_S * 1000).toISOString(),
+  };
 }
 
 export async function exchangeCode(p: { code: string; client_id: string; redirect_uri: string; code_verifier: string; resource?: string }) {
   const s = await getStore();
   const [sess] = await s.select("oauth_authorization_sessions", { code_hash: sha256(p.code) });
-  if (!sess) throw new AppError("invalid", "invalid_grant");
-  if (sess.used) {
-    // Replay: revoke everything issued from this code.
-    await s.update("oauth_tokens", { family_id: sess.id }, { revoked: true });
+  if (!sess ||
+      sess.client_id !== p.client_id || sess.redirect_uri !== p.redirect_uri ||
+      !pkceOk(p.code_verifier, sess.code_challenge) || (p.resource && p.resource !== sess.resource))
     throw new AppError("invalid", "invalid_grant");
-  }
-  await s.update("oauth_authorization_sessions", { id: sess.id }, { used: true });
-  if (new Date(sess.expires_at) < new Date() || sess.client_id !== p.client_id || sess.redirect_uri !== p.redirect_uri || !pkceOk(p.code_verifier, sess.code_challenge) || (p.resource && p.resource !== sess.resource))
-    throw new AppError("invalid", "invalid_grant");
-  return mintTokens(sess.user_id, sess.client_id, sess.scopes, sess.resource, sess.id);
+
+  const prepared = await prepareTokenResponse(sess.user_id, sess.client_id, sess.scopes, sess.resource);
+  const result = await s.redeemOAuthAuthorizationCode({
+    sessionId: sess.id,
+    clientId: p.client_id,
+    redirectUri: p.redirect_uri,
+    resource: sess.resource,
+    jti: prepared.jti,
+    refreshHash: prepared.refreshHash,
+    refreshExpiresAt: prepared.refreshExpiresAt,
+  });
+  if (!result.ok) throw new AppError("invalid", "invalid_grant");
+  return prepared.response;
 }
 
 export async function refreshTokens(p: { refresh_token: string; client_id: string }) {
   const s = await getStore();
   const [t] = await s.select("oauth_tokens", { refresh_hash: sha256(p.refresh_token) });
-  if (!t || t.client_id !== p.client_id) throw new AppError("invalid", "invalid_grant");
-  // Reuse of a rotated refresh token signals theft: revoke the whole family before anything else.
-  if (t.refresh_used) { await s.update("oauth_tokens", { family_id: t.family_id }, { revoked: true }); throw new AppError("invalid", "invalid_grant"); }
-  if (t.revoked || new Date(t.refresh_expires_at) < new Date()) throw new AppError("invalid", "invalid_grant");
-  await s.update("oauth_tokens", { id: t.id }, { refresh_used: true, revoked: true });
-  return mintTokens(t.user_id, t.client_id, t.scopes, t.resource, t.family_id);
+  if (!t || t.client_id !== p.client_id)
+    throw new AppError("invalid", "invalid_grant");
+
+  const prepared = await prepareTokenResponse(t.user_id, t.client_id, t.scopes, t.resource);
+  const result = await s.rotateOAuthRefreshToken({
+    refreshHash: sha256(p.refresh_token),
+    clientId: p.client_id,
+    jti: prepared.jti,
+    newRefreshHash: prepared.refreshHash,
+    refreshExpiresAt: prepared.refreshExpiresAt,
+  });
+  if (!result.ok) throw new AppError("invalid", "invalid_grant");
+  return prepared.response;
 }
 
 export async function revokeToken(token: string) {
   const s = await getStore();
+
+  // RFC 7009 accepts either an access token or a refresh token. Access tokens
+  // are signed JWTs, so verify the signature and issuer before trusting jti.
+  // Expired access tokens are already unusable; malformed/unknown tokens remain
+  // a successful no-op as required by the revocation endpoint's response contract.
+  try {
+    const { payload } = await jwtVerify(token, key(), { issuer: config.issuer });
+    if (typeof payload.jti === "string" && typeof payload.sub === "string") {
+      const [stored] = await s.select("oauth_tokens", { jti: payload.jti });
+      const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+      // Bind the signed JWT to the persisted token row before changing state.
+      if (stored && stored.user_id === payload.sub && audiences.includes(stored.resource)) {
+        await s.update("oauth_tokens", { jti: payload.jti, user_id: payload.sub }, { revoked: true });
+      }
+    }
+  } catch {
+    // Not a currently valid access token; it may still be a refresh token.
+  }
+
+  // Refresh tokens are opaque and are matched only by their one-way hash.
   await s.update("oauth_tokens", { refresh_hash: sha256(token) }, { revoked: true });
 }
 
@@ -126,14 +163,34 @@ export async function verifyAccessToken(token: string, audience: string): Promis
   let payload;
   try { ({ payload } = await jwtVerify(token, key(), { issuer: config.issuer, audience })); }
   catch { throw new AppError("unauthenticated", "Invalid or expired token"); }
+
+  if (typeof payload.sub !== "string" || !payload.sub ||
+      typeof payload.jti !== "string" || !payload.jti ||
+      typeof payload.scope !== "string" || !payload.scope)
+    throw new AppError("unauthenticated", "Invalid token claims");
+
+  const tokenScopes = payload.scope.split(" ").filter(Boolean);
+  if (!tokenScopes.length || new Set(tokenScopes).size !== tokenScopes.length)
+    throw new AppError("unauthenticated", "Invalid token scopes");
+
+  const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!audiences.includes(audience))
+    throw new AppError("unauthenticated", "Invalid token audience");
+
   const s = await getStore();
-  const [t] = await s.select("oauth_tokens", { jti: payload.jti as string });
-  if (!t || t.revoked) throw new AppError("unauthenticated", "Token revoked");
+  const [t] = await s.select("oauth_tokens", { jti: payload.jti });
+  if (!t || t.revoked || t.user_id !== payload.sub || t.resource !== audience)
+    throw new AppError("unauthenticated", "Token revoked or binding mismatch");
+
+  const storedScopes = Array.isArray(t.scopes) ? t.scopes as string[] : [];
+  if (storedScopes.length !== tokenScopes.length ||
+      [...storedScopes].sort().some((scope, i) => scope !== [...tokenScopes].sort()[i]))
+    throw new AppError("unauthenticated", "Token scope mismatch");
+
   const [prof] = await s.select("profiles", { id: payload.sub });
   if (!prof || prof.suspended) throw new AppError("forbidden", "Account suspended");
   const roles = (await s.select("user_roles", { user_id: payload.sub })).map((r) => r.role as string);
-  if (prof.email && config.adminEmails.includes(String(prof.email).toLowerCase()) && !roles.includes("admin")) roles.push("admin");
-  return { userId: payload.sub as string, email: prof.email ?? null, scopes: String(payload.scope ?? "").split(" "), roles };
+  return { userId: payload.sub, email: prof.email ?? null, scopes: tokenScopes, roles };
 }
 
 export function authServerMetadata() {

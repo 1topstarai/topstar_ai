@@ -202,18 +202,28 @@ export async function getConsentStatus(employerId: string, pseudonym: string) {
   return reqs.map((r) => ({ request_id: r.id, status: r.status, requested_fields: r.requested_fields, expires_at: r.expires_at }));
 }
 
-/** The only path to protected fields. Enforced here regardless of UI or MCP caller. */
-export async function getSharedProfile(employerId: string, pseudonym: string) {
+/** Protected fields are scoped to one exact approved request, never aggregated across requests. */
+export async function getSharedProfile(employerId: string, pseudonym: string, requestId: string) {
   const v = await candidateByPseudonym(pseudonym);
-  if (!v) throw new AppError("forbidden", "No active consent from this candidate for your account");
   const s = await getStore();
-  const consents = (await s.select("candidate_share_consents", { candidate_id: v.candidate_id, employer_id: employerId, status: "active" }))
-    .filter((c) => !c.expires_at || new Date(c.expires_at) > new Date());
-  if (!consents.length || (await blocked(v.candidate_id, employerId))) {
-    await log(v.candidate_id, employerId, "shared_profile", [], false, "no_valid_consent");
-    throw new AppError("forbidden", "No active consent from this candidate for your account");
-  }
-  const fields = [...new Set(consents.flatMap((c) => c.approved_fields as string[]))];
+  const deny = async () => {
+    if (v) await log(v.candidate_id, employerId, "shared_profile", [], false, "no_valid_request_consent");
+    throw new AppError("forbidden", "No active consent for this request");
+  };
+  if (!v || v.level !== "discoverable" || await blocked(v.candidate_id, employerId)) return deny();
+  const [request] = await s.select("candidate_share_requests", {
+    id: requestId, candidate_id: v.candidate_id, employer_id: employerId, status: "approved",
+  });
+  if (!request || new Date(request.expires_at) <= new Date()) return deny();
+  const [consent] = await s.select("candidate_share_consents", {
+    request_id: requestId, candidate_id: v.candidate_id, employer_id: employerId, status: "active",
+  });
+  if (!consent || (consent.expires_at && new Date(consent.expires_at) <= new Date())
+    || consent.job_id !== request.job_id || consent.purpose !== request.purpose
+    || !Array.isArray(consent.approved_fields) || !consent.approved_fields.length
+    || consent.approved_fields.some((f: string) =>
+      !(SHAREABLE_FIELDS as readonly string[]).includes(f) || !request.requested_fields.includes(f))) return deny();
+  const fields = [...consent.approved_fields] as string[];
   const [cp] = await s.select("candidate_profiles", { user_id: v.candidate_id });
   const [prof] = await s.select("profiles", { id: v.candidate_id });
   const src: Record<string, any> = {

@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { UniqueViolation, type Filter, type Row, type Store } from "./index";
+import { UniqueViolation, type Filter, type Row, type Store, type VerifiedPayuEvent, type OAuthCodeRedemption, type OAuthRefreshRotation, type OAuthTransitionResult } from "./index";
 
 /** Server-only. Uses the secret (service-role) key; authorization is enforced in the service layer. */
 export class SupabaseStore implements Store {
@@ -33,5 +33,41 @@ export class SupabaseStore implements Store {
     const { data, error } = await this.apply(this.db.from(table).delete(), filter).select();
     if (error) throw new Error(error.message);
     return (data ?? []).length;
+  }
+  async redeemOAuthAuthorizationCode(input: OAuthCodeRedemption): Promise<OAuthTransitionResult> {
+    const { data, error } = await this.db.rpc("redeem_oauth_authorization_code", {
+      p_session_id: input.sessionId,
+      p_client_id: input.clientId,
+      p_redirect_uri: input.redirectUri,
+      p_resource: input.resource,
+      p_jti: input.jti,
+      p_refresh_hash: input.refreshHash,
+      p_refresh_expires_at: input.refreshExpiresAt,
+    });
+    if (error) throw new Error(error.message);
+    return data as OAuthTransitionResult;
+  }
+  async rotateOAuthRefreshToken(input: OAuthRefreshRotation): Promise<OAuthTransitionResult> {
+    const { data, error } = await this.db.rpc("rotate_oauth_refresh_token", {
+      p_refresh_hash: input.refreshHash,
+      p_client_id: input.clientId,
+      p_jti: input.jti,
+      p_new_refresh_hash: input.newRefreshHash,
+      p_refresh_expires_at: input.refreshExpiresAt,
+    });
+    if (error) throw new Error(error.message);
+    return data as OAuthTransitionResult;
+  }
+  async applyVerifiedPayuEvent(event: VerifiedPayuEvent) {
+    const { data, error } = await this.db.rpc("apply_verified_payu_event", {
+      p_payment_id: event.paymentId,
+      p_event_id: event.eventId,
+      p_provider_txn_id: event.providerTxnId,
+      p_provider_payment_id: event.providerPaymentId,
+      p_status: event.status,
+      p_payload: event.payload,
+    });
+    if (error) throw new Error(error.message);
+    return data as Row;
   }
 }

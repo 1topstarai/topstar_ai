@@ -10,8 +10,12 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 /** Consumes the single-use checkout token and returns a self-submitting form to PayU's hosted checkout. */
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
-  if (origin && origin !== config.appUrl) return new Response("Bad origin", { status: 403 });
-  const f = await req.formData();
+  if (origin !== config.appUrl) return new Response("Bad origin", { status: 403 });
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 8_192) return new Response("Payload too large", { status: 413 });
+  const raw = await req.text();
+  if (new TextEncoder().encode(raw).byteLength > 8_192) return new Response("Payload too large", { status: 413 });
+  const f = new URLSearchParams(raw);
   try {
     const { action, fields } = await consumeCheckout(String(f.get("p")), String(f.get("t")));
     const inputs = Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join("");

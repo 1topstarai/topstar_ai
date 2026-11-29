@@ -6,7 +6,11 @@ export const dynamic = "force-dynamic";
 
 /** PayU server-to-server callback (form-encoded). Hash-verified, deduplicated and independently verified before any entitlement change. */
 export async function POST(req: Request) {
-  const params = Object.fromEntries(new URLSearchParams(await req.text()).entries());
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 32_768) return new Response("Payload too large", { status: 413 });
+  const raw = await req.text();
+  if (new TextEncoder().encode(raw).byteLength > 32_768) return new Response("Payload too large", { status: 413 });
+  const params = Object.fromEntries(new URLSearchParams(raw).entries());
   try {
     const r = await handlePayuWebhook(params);
     return Response.json({ ok: true, ...r });

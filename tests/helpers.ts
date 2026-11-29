@@ -33,7 +33,7 @@ export async function mkEmployer(active = true) {
   const s = await getStore();
   const co = await s.insert("companies", { name: "Acme Ltd", verified: true });
   const emp = await s.insert("employer_profiles", { user_id: uid, company_id: co.id, display_name: "Acme Hiring", suspended: false });
-  if (active) await s.insert("employer_subscriptions", { employer_id: emp.id, status: "active", price_usd: 299, paid_through: new Date(Date.now() + 20 * 864e5).toISOString() });
+  if (active) await s.insert("employer_subscriptions", { employer_id: emp.id, status: "active", price_amount: 9999, currency: "INR", interval: "annual", paid_through: new Date(Date.now() + 20 * 864e5).toISOString() });
   return { uid, empId: emp.id as string };
 }
 

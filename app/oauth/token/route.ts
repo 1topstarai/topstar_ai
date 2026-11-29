@@ -4,7 +4,11 @@ export const dynamic = "force-dynamic";
 const noStore = { "cache-control": "no-store", pragma: "no-cache" };
 
 export async function POST(req: Request) {
-  const f = new URLSearchParams(await req.text());
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 16_384) return Response.json({ error: "invalid_request" }, { status: 413, headers: noStore });
+  const raw = await req.text();
+  if (new TextEncoder().encode(raw).byteLength > 16_384) return Response.json({ error: "invalid_request" }, { status: 413, headers: noStore });
+  const f = new URLSearchParams(raw);
   try {
     if (f.get("grant_type") === "authorization_code") {
       const t = await exchangeCode({ code: f.get("code") ?? "", client_id: f.get("client_id") ?? "", redirect_uri: f.get("redirect_uri") ?? "", code_verifier: f.get("code_verifier") ?? "", resource: f.get("resource") ?? undefined });

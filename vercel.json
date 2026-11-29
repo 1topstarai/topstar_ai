@@ -1,5 +1,12 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "crons": [{ "path": "/api/cron/expire", "schedule": "0 3 * * *" }],
-  "functions": { "app/api/mcp/[ns]/route.ts": { "maxDuration": 60 } }
+  "functions": { "app/api/mcp/[ns]/route.ts": { "maxDuration": 60 } },
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "**": false
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { getStore, UniqueViolation } from "../store";
+import { getStore } from "../store";
 import { AppError } from "../errors";
 import { config, DEFAULT_PRICING, PROMOTIONAL_PRICING, isPromotionActive } from "../config";
 import { randomToken, sha256, safeEqual } from "../crypto";
@@ -71,7 +71,8 @@ export async function consumeCheckout(paymentId: string, token: string) {
   const [p] = await s.select("payments", { id: paymentId });
   if (!p || p.status !== "pending" || p.currency !== "INR" || !p.checkout_token_hash || !safeEqual(sha256(token), p.checkout_token_hash) || new Date(p.checkout_expires_at) < new Date())
     throw new AppError("forbidden", "Checkout link is invalid or already used");
-  await s.update("payments", { id: p.id }, { checkout_token_hash: null });
+  const claimed = await s.update("payments", { id: p.id, status: "pending", checkout_token_hash: p.checkout_token_hash }, { checkout_token_hash: null });
+  if (!claimed.length) throw new AppError("forbidden", "Checkout link is invalid or already used");
   return checkoutFields({
     txnid: p.provider_txn_id, amount: Number(p.amount).toFixed(2),
     productinfo: p.kind === "fresher" ? "topstar.ai Fresher Lifetime Access" : "topstar.ai Employer Annual Plan",
@@ -85,28 +86,26 @@ export async function handlePayuWebhook(params: Record<string, string>) {
   if (!verifyResponseHash(params)) throw new AppError("forbidden", "Invalid webhook hash");
   const s = await getStore();
   const [pay] = await s.select("payments", { provider: "payu", provider_txn_id: params.txnid });
-  if (!pay) {
-    const eventId = `${params.mihpayid ?? "none"}:${params.txnid}:${params.status}`;
-    try { await s.insert("payment_events", { provider: "payu", provider_event_id: eventId, txnid: params.txnid, status: params.status, payload: params }); }
-    catch (e) { if (e instanceof UniqueViolation) return { duplicate: true }; throw e; }
-    return { ignored: "unknown_txn" };
-  }
+  if (!pay) return { ignored: "unknown_txn" };
   if (pay.status === "succeeded") return { duplicate: true };
   const verified = await payu().verifyPayment(params.txnid);
   if (!verified) throw new AppError("unavailable", "Could not verify transaction with PayU");
   if (pay.currency !== "INR" || Math.abs(Number(verified.amount) - Number(pay.amount)) > 0.001 || verified.currency !== "INR")
     throw new AppError("forbidden", "Verified amount/currency mismatch");
-  const eventId = `${params.mihpayid ?? "none"}:${params.txnid}:${params.status}`;
-  try { await s.insert("payment_events", { provider: "payu", provider_event_id: eventId, txnid: params.txnid, status: params.status, payload: params }); }
-  catch (e) { if (e instanceof UniqueViolation) return { duplicate: true }; throw e; }
-  try {
-    if (verified.status === "success") return await applySuccess(pay, verified.mihpayid);
-    if (["failure", "failed", "userCancelled", "bounced"].includes(verified.status)) return await applyFailure(pay);
-    return { pending: true };
-  } catch (e) {
-    await s.delete("payment_events", { provider: "payu", provider_event_id: eventId }).catch(() => undefined);
-    throw e;
+  const eventId = `${params.mihpayid ?? verified.mihpayid ?? "none"}:${params.txnid}:${params.status}`;
+  if (verified.status === "success") {
+    return s.applyVerifiedPayuEvent({
+      paymentId: pay.id, eventId, providerTxnId: params.txnid,
+      providerPaymentId: verified.mihpayid, status: "success", payload: params,
+    });
   }
+  if (["failure", "failed", "userCancelled", "bounced"].includes(verified.status)) {
+    return s.applyVerifiedPayuEvent({
+      paymentId: pay.id, eventId, providerTxnId: params.txnid,
+      providerPaymentId: verified.mihpayid ?? "", status: "failure", payload: params,
+    });
+  }
+  return { pending: true };
 }
 
 async function applySuccess(pay: any, mihpayid: string) {

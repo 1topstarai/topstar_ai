@@ -73,7 +73,7 @@ describe("OAuth (authorization code + PKCE)", () => {
     const { cl, v, code } = await flow(uid, null, "careers.admin careers.fresher");
     const t = await exchangeCode({ code, client_id: cl.id, redirect_uri: cl.redirect, code_verifier: v });
     expect(t.scope).toBe("careers.fresher");
-    const boss = await mkUser("fresher", "boss@example.com");
+    const boss = await mkUser("admin", "boss@example.com");
     const f2 = await flow(boss, "boss@example.com", "careers.admin");
     const t2 = await exchangeCode({ code: f2.code, client_id: f2.cl.id, redirect_uri: f2.cl.redirect, code_verifier: f2.v });
     expect(t2.scope).toBe("careers.admin");

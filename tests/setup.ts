@@ -13,10 +13,8 @@ Object.assign(process.env, {
   PAYU_ENVIRONMENT: "test",
   PAYU_MERCHANT_KEY: "testkey",
   PAYU_MERCHANT_SALT: "testsalt",
-  PAYU_USD_ENABLED: "true",
   GITHUB_CLIENT_ID: "gh-client",
   GITHUB_CLIENT_SECRET: "gh-secret",
-  ADMIN_EMAILS: "boss@example.com",
   AI_API_KEY: "",
 });
 

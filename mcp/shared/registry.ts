@@ -44,7 +44,13 @@ export async function invokeTool(def: ToolDef, auth: AuthContext | null, rawArgs
     if (!auth) throw new AppError("unauthenticated", "Sign in to continue");
     if (!auth.scopes.includes(`careers.${def.ns}`) || !auth.roles.includes(roleFor[def.ns]))
       throw new AppError("forbidden", `This account cannot use the ${def.ns} tools`);
-    if (!checkRate(`${auth.userId}:${def.ns}`)) throw new AppError("forbidden", "Rate limit exceeded");
+    try {
+      if (!(await checkRate(`${auth.userId}:${def.ns}`))) throw new AppError("forbidden", "Rate limit exceeded");
+    } catch (e) {
+      if (e instanceof AppError) throw e;
+      console.error("MCP rate limiter unavailable", e);
+      throw new AppError("internal", "MCP temporarily unavailable");
+    }
     const parsed = z.object(def.input).strict().safeParse(rawArgs ?? {});
     if (!parsed.success) throw new AppError("invalid", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
 

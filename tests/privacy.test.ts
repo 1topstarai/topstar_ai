@@ -117,8 +117,8 @@ describe("privacy: consent (level 3)", () => {
   }
 
   it("blocks protected fields before consent, and logs the denied attempt", async () => {
-    const { c, e1 } = await setup();
-    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym });
+    const { c, e1, requestId } = await setup();
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
     expect(r.isError).toBe(true);
     expect(leaks(r)).toEqual([]);
     const h = await call("fresher", "get_candidate_access_history", c.a);
@@ -135,10 +135,46 @@ describe("privacy: consent (level 3)", () => {
   it("approval yields only approved fields; others stay null/absent", async () => {
     const { c, e1, requestId } = await setup();
     await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name"] });
-    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym });
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
     const p = r.structuredContent!.profile as any;
     expect(p.full_name).toBe("Priya Raman");
     expect(p.email).toBeUndefined(); expect(p.phone).toBeUndefined();
+  });
+
+  it("does not combine approved fields across separate requests", async () => {
+    const { c, e1, requestId } = await setup();
+    const second = await call("employer", "request_candidate_introduction", ctx(e1.uid, "employer"), {
+      candidate_id: c.pseudonym, fields: ["phone"], reason: "Separate role request", purpose: "Reference check",
+    });
+    const secondId = (second.structuredContent as any).request_id as string;
+    await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name"] });
+    await call("fresher", "approve_employer_share_request", c.a, { request_id: secondId, approved_fields: ["phone"] });
+    const firstProfile = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
+    const secondProfile = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: secondId });
+    expect(firstProfile.structuredContent!.profile).toMatchObject({ full_name: "Priya Raman" });
+    expect((firstProfile.structuredContent!.profile as any).phone).toBeUndefined();
+    expect(secondProfile.structuredContent!.profile).toMatchObject({ phone: "+91-9000000000" });
+    expect((secondProfile.structuredContent!.profile as any).full_name).toBeUndefined();
+  });
+
+  it("rejects an unrelated request ID even when another request is approved", async () => {
+    const { c, e1, requestId } = await setup();
+    await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name"] });
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), {
+      candidate_id: c.pseudonym, request_id: "00000000-0000-4000-8000-000000000001",
+    });
+    expect(r.isError).toBe(true);
+    expect(leaks(r)).toEqual([]);
+  });
+
+  it("private visibility revokes access even while an approved consent record exists", async () => {
+    const { c, e1, requestId } = await setup();
+    await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name"] });
+    await call("fresher", "update_privacy_settings", c.a, { level: "private" });
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), {
+      candidate_id: c.pseudonym, request_id: requestId,
+    });
+    expect(r.isError).toBe(true);
   });
 
   it("cannot approve fields that were not requested; must choose at least one", async () => {
@@ -150,17 +186,17 @@ describe("privacy: consent (level 3)", () => {
   it("employer B cannot use employer A's consent", async () => {
     const { c, e2, requestId } = await setup();
     await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name", "email"] });
-    const r = await call("employer", "get_candidate_shared_profile", ctx(e2.uid, "employer"), { candidate_id: c.pseudonym });
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e2.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
     expect(r.isError).toBe(true); expect(leaks(r)).toEqual([]);
   });
 
   it("revocation blocks subsequent access, is recorded, and shows in the dashboard", async () => {
     const { c, e1, requestId } = await setup();
     await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["full_name", "email"] });
-    expect((await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym })).isError).toBeUndefined();
+    expect((await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId })).isError).toBeUndefined();
     const rv = await call("fresher", "revoke_employer_consent", c.a, { request_id: requestId, reason: "changed my mind" });
     expect(JSON.stringify(rv)).toContain("cannot be remotely erased");
-    const after = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym });
+    const after = await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
     expect(after.isError).toBe(true); expect(leaks(after)).toEqual([]);
     const s = await getStore();
     expect(await s.select("candidate_consent_revocations", { candidate_id: c.uid })).toHaveLength(1);
@@ -171,7 +207,7 @@ describe("privacy: consent (level 3)", () => {
   it("every protected access is logged with fields", async () => {
     const { c, e1, requestId } = await setup();
     await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["email"] });
-    await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym });
+    await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId });
     const logs = await (await getStore()).select("candidate_data_access_logs", { candidate_id: c.uid, access_kind: "shared_profile", allowed: true });
     expect(logs).toHaveLength(1); expect(logs[0].fields).toEqual(["email"]);
   });
@@ -181,7 +217,7 @@ describe("privacy: consent (level 3)", () => {
     await call("fresher", "approve_employer_share_request", c.a, { request_id: requestId, approved_fields: ["email"] });
     const s = await getStore();
     await s.update("candidate_share_consents", { request_id: requestId }, { expires_at: new Date(Date.now() - 1000).toISOString() });
-    expect((await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym })).isError).toBe(true);
+    expect((await call("employer", "get_candidate_shared_profile", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, request_id: requestId })).isError).toBe(true);
     const req2 = await call("employer", "request_candidate_introduction", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, fields: ["email"], reason: "again please", purpose: "follow up" });
     await call("fresher", "reject_employer_share_request", c.a, { request_id: (req2.structuredContent as any).request_id, block_employer: true });
     const blocked = await call("employer", "request_candidate_introduction", ctx(e1.uid, "employer"), { candidate_id: c.pseudonym, fields: ["email"], reason: "third time", purpose: "follow up" });

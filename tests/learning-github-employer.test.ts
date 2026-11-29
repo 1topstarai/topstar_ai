@@ -157,7 +157,7 @@ describe("employer", () => {
     await (await getStore()).update("employer_profiles", { id: e.empId }, { suspended: true });
     expect((await call("employer", "search_anonymous_candidates", ctx(e.uid, "employer"), {})).isError).toBe(true);
     const e2 = await mkEmployer(false);
-    const r = await call("employer", "get_candidate_shared_profile", ctx(e2.uid, "employer"), { candidate_id: c.pseudonym });
+    const r = await call("employer", "get_candidate_shared_profile", ctx(e2.uid, "employer"), { candidate_id: c.pseudonym, request_id: "00000000-0000-4000-8000-000000000001" });
     expect((r.structuredContent as any).error).toBe("payment_required");
   });
 });
