@@ -114,8 +114,8 @@ export const employerTools: ToolDef[] = [
     async (ctx: any) => {
       if (!ctx.employerId) throw new AppError("forbidden", "Create an employer profile first");
       const s = await getStore(); const sub = await getEmployerSubscription(ctx.employerId);
-      const bills = (await s.select("payments", { user_id: ctx.userId, kind: "employer" })).map((p) => ({ payment_id: p.id, status: p.status, amount_usd: p.amount_usd, paid_at: p.paid_at ?? null }));
-      return { subscription: sub && { status: sub.status, price_usd: sub.price_usd, paid_through: sub.paid_through, active: subscriptionActive(sub, new Date(), await graceDays()) }, billing_history: bills };
+      const bills = (await s.select("payments", { user_id: ctx.userId, kind: "employer" })).map((p) => ({ payment_id: p.id, status: p.status, amount: p.amount, currency: p.currency, paid_at: p.paid_at ?? null }));
+      return { subscription: sub && { status: sub.status, price_amount: sub.price_amount, currency: sub.currency, paid_through: sub.paid_through, active: subscriptionActive(sub, new Date(), await graceDays()) }, billing_history: bills };
     }, { ...ro, ...free, view: "subscription_status" }),
   E("get_employer_dashboard", "Hiring overview.", {},
     async (ctx: any) => {
