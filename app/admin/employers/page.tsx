@@ -37,7 +37,7 @@ export default async function Employers() {
                 <div className="admin-job-title">{e.name}</div>
                 <div className="admin-job-meta">{e.company}</div>
                 <div className="admin-job-tags">
-                  <span className={`admin-status ${e.verified ? "admin-status-ok" : "admin-status-wait"}`}>{e.verified ? "VERIFIED" : "UNVERIFIED"}</span>
+                  <span className={`admin-status ${e.verified ? "admin-status-good" : "admin-status-wait"}`}>{e.verified ? "VERIFIED" : "UNVERIFIED"}</span>
                   <span className={`admin-status ${e.suspended ? "admin-status-wait" : "admin-status-muted"}`}>{e.suspended ? "SUSPENDED" : "ACTIVE"}</span>
                   <span>Subscription: {e.subscription}</span>
                 </div>
