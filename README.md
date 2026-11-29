@@ -2,7 +2,7 @@
 
 Privacy-first career platform for freshers and employers, delivered as a **ChatGPT App** (remote MCP server + MCP Apps UI) with a Next.js site for sign-up, OAuth consent, PayU checkout hand-off, privacy dashboard and admin.
 
-> **Repository status:** automated validation and local database tests have been developed, but repository documentation and feature branches are still being reconciled. A successful local build or GitHub CI run does not prove that the application is deployed, connected to live Supabase/PayU services, or published in ChatGPT. External integrations require separate staging validation.
+> **Release status:** PRs #5–#9 are merged to `main` and the GitHub Actions main-branch CI run passed. This does not establish that the application is deployed, connected to live Supabase/PayU services, or published in ChatGPT. The Vercel status check has reported an account build-rate-limit failure. External integrations require separate staging validation.
 
 ## Development
 
@@ -18,12 +18,6 @@ npm run dev
 ```
 
 The same validation commands run in GitHub Actions for pull requests targeting `main` and pushes to `main`. CI does not require production credentials and does not perform a deployment.
-
-## Batch execution
-
-Repository updates are delivered sequentially as separate pull requests from fresh branches. Every batch must pass strict automated checks and review. Production deployment requires explicit approval.
-
-See [docs/BATCH_EXECUTION_PLAN.md](docs/BATCH_EXECUTION_PLAN.md) for the eight-batch roadmap, acceptance criteria, existing draft PR inventory, and known migration/payment integration conflicts.
 
 ## Application endpoints
 
@@ -41,9 +35,13 @@ The application is designed to expose these routes when deployed at its configur
 
 Do not treat these paths as proof of a live deployment. Verify the target environment and deployment status independently.
 
+## Pricing and payments
+
+**The approved pricing model is INR only.** Fresher access is a one-time lifetime purchase. Employer access is purchased for 12 months and renewed manually by starting a new checkout. USD pricing, recurring mandates and automatic employer renewals are out of scope. PayU remains in test mode until merchant sandbox end-to-end verification is complete; do not enable live collection based only on local tests or GitHub CI.
+
 ## Fresher profile and privacy
 
-Freshers create a structured profile. Candidate visibility and employer disclosure are intended to be controlled by explicit privacy settings and request-specific consent. Protected fields must not be exposed merely because a candidate has registered, paid, or created a profile. Review the security and privacy batch acceptance criteria before enabling the corresponding production flows.
+Freshers create a structured profile. Candidate visibility and employer disclosure are intended to be controlled by explicit privacy settings and request-specific consent. Protected fields must not be exposed merely because a candidate has registered, paid, or created a profile. Review the security and privacy acceptance criteria before enabling the corresponding production flows.
 
 ## Layout
 
@@ -53,6 +51,6 @@ Freshers create a structured profile. Candidate visibility and employer disclosu
 
 Deployment requires separately configured and validated services, including Supabase, PayU merchant credentials, GitHub OAuth, the hosting project, and ChatGPT app configuration. Optional AI provider credentials enable external AI functionality. Keep provider credentials server-side and out of source control.
 
-Before applying database changes, review the complete ordered migration chain and validate it on staging. Existing feature branches contain conflicting migration numbers and differing payment assumptions; see the conflict register in [docs/BATCH_EXECUTION_PLAN.md](docs/BATCH_EXECUTION_PLAN.md). Do not apply migrations from an individual draft branch directly to production.
+Apply database changes only after reviewing the ordered migration list in [database/README.md](database/README.md), validating the full chain on a clean staging database, and confirming that the deployed application is compatible. The current SQL test suite executes migrations `0001` and `0002` plus the seed; it does not yet prove that migrations `0004`–`0008` apply cleanly to a real Supabase project.
 
-See [docs/TESTING.md](docs/TESTING.md) for existing test coverage and its external-integration limitations, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design and known limitations.
+See [docs/TESTING.md](docs/TESTING.md) for test coverage and external-integration limitations, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design and known limitations. Production deployment, production migrations, and live payment activation each require separate explicit approval.
