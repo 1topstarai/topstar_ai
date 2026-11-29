@@ -75,6 +75,12 @@ input[type=checkbox]{width:auto;accent-color:#527d3e}
 .field-label input:focus,.field-label textarea:focus{outline:3px solid #a7c981;outline-offset:2px}
 .field-label textarea{min-height:100px;resize:vertical}
 .card>.notice{margin-top:12px}
+
+.quiz-question{padding:12px 0;border-top:1px solid #edf1e9}
+.quiz-question:first-of-type{border-top:0}
+.quiz-question>p{font-size:13px;font-weight:700;color:#33483a}
+.quiz-question .check-field{border:1px solid #e7ece3;border-radius:8px;padding:10px;margin:6px 0;background:#fbfcf9;cursor:pointer}
+.quiz-question .check-field:has(input:checked){border-color:#a9c58d;background:#f1f6eb}
 </style></head><body><main id="root" aria-live="polite"></main>
 <script>
 (function(){
@@ -108,9 +114,45 @@ function jobCard(x){return el('article',{class:'card'},[
  ])])}
 V.job=function(d){return [jobCard(d.job)]};
 V.matches=function(d){return (d.matches||[]).map(function(m){return el('div',{class:'card'},[el('p',{text:m.fit_percent+'% fit'}),jobCard(m.job)])})};
-V.course=function(d){var c=d.course||d;return [el('h1',{text:c.title}),el('div',{class:'bar'},[el('i',{style:'width:'+(c.progress_percent||0)+'%'})]),el('p',{class:'sub',text:(c.progress_percent||0)+'% - '+(d.estimated_minutes||0)+' min estimated'+(c.generated_by&&!c.reviewed?' - AI/template generated, not yet admin reviewed':'')}),
+V.course=function(d){
+ var c=d.course||d,lessons=c.lessons||[],assignments=c.assignments||[],pct=Math.max(0,Math.min(100,c.progress_percent||0));
+ var out=[el('h1',{text:c.title||'Your learning path'}),el('p',{class:'sub',text:'A practical path built from the skills required by your selected job.'}),el('div',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:'Your progress'}),pill(pct+'% complete')]),el('div',{class:'progress-track'},[el('span',{style:'width:'+pct+'%'})]),el('p',{class:'meta-line',text:lessons.filter(function(l){return l.completed}).length+' of '+lessons.length+' lessons completed · '+(d.estimated_minutes||0)+' estimated minutes'})])];
+ if(c.generated_by&&!c.reviewed)out.push(el('p',{class:'notice',text:'This learning path is generated from the selected job requirements and has not yet been reviewed by an administrator. Treat it as learning guidance, not a certification.'}));
+ out.push(el('h2',{text:'Lessons'}));
+ if(!lessons.length)out.push(empty('No lessons in this path yet.'));
+ lessons.forEach(function(l,i){out.push(el('article',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('h2',{text:(i+1)+'. '+l.title}),el('p',{class:'meta-line',text:(l.skill||'Skill')+' · '+(l.minutes||30)+' minutes'})]),pill(l.completed?'Completed':'Not started',l.completed?'':'muted')]),el('div',{class:'card-actions'},[el('button',{class:'primary',text:l.completed?'Review lesson':'Start lesson',onclick:function(){call('teach_lesson',{lesson_id:l.lesson_id}).then(function(x){render(x.structuredContent||x)}).catch(function(){root.appendChild(el('p',{class:'err',text:'Could not open lesson.'}))})}})])]))});
+ out.push(el('h2',{text:'Practical assignments'}));
+ if(!assignments.length)out.push(empty('Assignments will appear here when available.'));
+ assignments.forEach(function(a,i){var card=el('article',{class:'card'});card.appendChild(el('h2',{text:(i+1)+'. '+a.title}));card.appendChild(el('p',{class:'meta-line',text:'Evidence for '+(a.skill||'this skill')}));if(a.prompt)card.appendChild(el('p',{text:a.prompt}));card.appendChild(el('p',{class:'sub',text:'Write your own solution and explain the steps you took. Minimum 20 characters.'}));var area=el('textarea',{placeholder:'Describe your approach, steps, result and checks...','aria-label':'Assignment response'});area.style.minHeight='130px';card.appendChild(area);var submit=el('button',{class:'primary',text:'Submit practical work'});submit.onclick=function(){var content=area.value.trim();if(content.length<20){card.appendChild(el('p',{class:'err',text:'Please write at least 20 characters before submitting.'}));return}submit.disabled=true;call('submit_assignment',{assignment_id:a.assignment_id,content:content}).then(function(x){render(x.structuredContent||x)}).catch(function(){submit.disabled=false;card.appendChild(el('p',{class:'err',text:'Submission failed. Your work was not confirmed as submitted.'}))})};card.appendChild(el('div',{class:'card-actions'},[submit]));out.push(card)});
+ out.push(el('p',{class:'notice',text:c.note||'Lessons support learning. Demonstrated skills and score evidence come from assessed practical work or independent assessments.'}));
+ return out;
+};
  el('h2',{text:'Lessons'})].concat((c.lessons||[]).map(function(l){return el('div',{class:'card row'},[el('span',{text:(l.completed?'[done] ':'')+l.title+' ('+l.minutes+' min)'}),el('button',{text:'Start',onclick:function(){say('Teach lesson '+l.lesson_id)}})])})).concat([el('h2',{text:'Practical assignments'})]).concat((c.assignments||[]).map(function(a){return el('div',{class:'card',text:a.title+' (id '+a.assignment_id+')'})})).concat([el('p',{class:'sub',text:c.note||''})])};
-V.lesson=function(d){return [el('h1',{text:d.title}),el('h2',{text:'Objectives'}),el('ul',null,(d.objectives||[]).map(function(o){return el('li',{text:o})})),el('p',{text:d.explanation}),el('p',{text:d.example}),el('p',{text:'Exercise: '+d.exercise}),el('h2',{text:'Questions'})].concat((d.questions||[]).map(function(q){return el('div',{class:'card'},[el('p',{text:q.q})].concat(q.options.map(function(o,i){return el('p',{text:(i+1)+'. '+o})})))})).concat([el('p',{class:'sub',text:d.notice})])};
+V.lesson=function(d){
+ var out=[el('h1',{text:d.title||'Lesson'}),el('p',{class:'sub',text:'Focus on the objectives, study the example, then try the exercise.'}),el('section',{class:'card'},[el('h2',{text:'Learning objectives'}),el('ul',null,(d.objectives||[]).map(function(o){return el('li',{text:o})}))]),el('section',{class:'card'},[el('h2',{text:'Explanation'}),el('p',{text:d.explanation||''}),el('h2',{text:'Worked example'}),el('p',{text:d.example||''}),el('h2',{text:'Your exercise'}),el('p',{text:d.exercise||''})])];
+ var qs=d.questions||[],selected=qs.map(function(){return -1});
+ if(qs.length){var quiz=el('section',{class:'card'});quiz.appendChild(el('h2',{text:'Knowledge check'}));quiz.appendChild(el('p',{class:'sub',text:'Choose one answer for each question. Passing requires at least 70%.'}));qs.forEach(function(q,i){var block=el('div',{class:'quiz-question'});block.appendChild(el('p',{text:(i+1)+'. '+q.q}));q.options.forEach(function(option,j){var radio=el('input',{type:'radio',name:'lesson-q-'+i,value:String(j)});radio.onchange=function(){selected[i]=j};block.appendChild(el('label',{class:'check-field'},[radio,el('span',{text:option})]))});quiz.appendChild(block)});var assess=el('button',{class:'primary',text:'Submit knowledge check'});assess.onclick=function(){if(selected.some(function(v){return v<0})){quiz.appendChild(el('p',{class:'err',text:'Answer every question before submitting.'}));return}assess.disabled=true;call('assess_candidate',{skill:d.skill,answers:selected}).then(function(x){render(x.structuredContent||x)}).catch(function(){assess.disabled=false;quiz.appendChild(el('p',{class:'err',text:'Assessment failed. Please try again.'}))})};quiz.appendChild(el('div',{class:'card-actions'},[assess]));out.push(quiz)}
+ out.push(el('p',{class:'notice',text:d.notice||'Completing a lesson alone does not demonstrate a skill. Complete a practical assignment or pass an assessment to earn evidence.'}));
+ return out;
+};
+
+V.assignment=function(d){
+ var out=[el('h1',{text:'Practical work submitted'}),el('section',{class:'card'},[pill(d.status||'submitted','warn'),el('p',{text:'Your submission has been recorded. The next step is to evaluate it against the assignment rubric.'})])];
+ if(d.submission_id){var b=el('button',{class:'primary',text:'Evaluate my submission'});b.onclick=function(){b.disabled=true;call('evaluate_assignment',{submission_id:d.submission_id}).then(function(x){render(x.structuredContent||x)}).catch(function(){b.disabled=false;render({view:'assignment',submission_id:d.submission_id,status:'submitted'});root.appendChild(el('p',{class:'err',text:'Evaluation could not be completed. Your submission remains recorded.'}))})};out.push(el('div',{class:'card-actions'},[b]))}
+ return out;
+};
+V.evaluation=function(d){
+ var out=[el('h1',{text:'Assignment feedback'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('div',{class:'stat-label',text:'PRACTICAL EVIDENCE SCORE'}),el('div',{class:'stat-value',text:String(d.score==null?'—':d.score)+'/100'})]),pill(d.score>=60?'Demonstrated':'More practice needed',d.score>=60?'':'warn')]),el('h2',{text:'Feedback'}),el('p',{text:d.feedback||'No additional feedback provided.'}),el('p',{class:'meta-line',text:'Evaluator: '+(d.evaluator||'rubric')+' · Rubric human-reviewed: '+(d.human_reviewed_rubric?'Yes':'No')})])];
+ if(d.rubric&&d.rubric.length){out.push(el('h2',{text:'Rubric breakdown'}));d.rubric.forEach(function(r){out.push(el('section',{class:'card'},[el('div',{class:'card-head'},[el('strong',{text:r.name}),pill((r.earned||0)+'% earned')]),el('p',{class:'meta-line',text:'Weight: '+r.weight+'%'}),r.reason?el('p',{text:r.reason}):null]))})}
+ out.push(el('p',{class:'notice',text:'A score of 60 or higher records demonstrated skill evidence under the current rubric. It is not a professional certification or a guarantee of job performance.'}));
+ out.push(el('button',{text:'View my skill profile',onclick:function(){call('get_skill_profile',{}).then(function(x){render(x.structuredContent||x)}).catch(function(){})}}));
+ return out;
+};
+V.assessment=function(d){
+ var passed=!!d.passed,score=d.score;
+ return [el('h1',{text:'Knowledge check result'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('div',null,[el('div',{class:'stat-label',text:'ASSESSMENT SCORE'}),el('div',{class:'stat-value',text:String(score==null?'—':score)+'/100'})]),pill(passed?'Passed':'Not passed',passed?'':'warn')]),el('p',{text:passed?'You met the 70% threshold. This records independently assessed skill evidence.':'You have not reached the 70% threshold yet. Review the lesson and try again.'}),el('p',{class:'meta-line',text:'Skill: '+(d.skill||'Not specified')})]),el('button',{text:'View my skill profile',onclick:function(){call('get_skill_profile',{}).then(function(x){render(x.structuredContent||x)})}})];
+};
+
 V.score=function(d){var s=d.score;if(!s)return [el('p',{text:'No score yet. Complete assignments and assessments to earn evidence.'})];
  return [el('h1',{text:'Learning Path Score: '+s.overall+'/100'}),el('p',{class:'sub',text:'Confidence: '+s.confidence+' - model '+s.model_version}),el('h2',{text:'Skills'})].concat(Object.keys(s.skill_scores||{}).map(function(k){return el('p',{text:k+': '+s.skill_scores[k]})})).concat([el('p',{class:'sub',text:s.disclaimer})])};
 V.plans=function(d){return (d.plans||[]).map(function(p){return el('div',{class:'card'},[el('h2',{text:p.kind==='fresher'?'topstar.ai - FRESHER ACCESS':'topstar.ai - EMPLOYER PLAN'}),el('p',{text:'USD $'+p.amount_usd+(p.interval==='monthly'?'/month':' one-time')}),el('button',{class:'primary',text:p.kind==='fresher'?'Pay $'+p.amount_usd+' and activate access':'Subscribe for $'+p.amount_usd+'/month',onclick:function(){say(p.kind==='fresher'?'Create my fresher payment':'Create my employer subscription')}})])})};
