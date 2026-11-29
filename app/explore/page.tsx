@@ -13,8 +13,8 @@ export default function ExplorePage() {
       </header>
       <section aria-label="Explore" className="w-full">
         <iframe
-          title="Explore the Topstar experience"
-          src="https://openwidgets.github.io/topstar_ai/?utm_source=chatgpt.com"
+          title="Topstar AI Jobs"
+          src="https://1topstarai.github.io/topstar-ai-jobs/"
           className="block h-[calc(100svh-4rem)] min-h-[calc(100svh-4rem)] w-full border-0 bg-white sm:h-[calc(100vh-4rem)] sm:min-h-[720px]"
           loading="eager"
           referrerPolicy="strict-origin-when-cross-origin"
