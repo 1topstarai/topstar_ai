@@ -6,7 +6,10 @@ export const config = {
   get appUrl() { return env("NEXT_PUBLIC_APP_URL", "https://topstar.ai").trim().replace(/\/$/, ""); },
   get issuer() { return env("OAUTH_ISSUER_URL", this.appUrl).replace(/\/$/, ""); },
   get adminEmails() { return env("ADMIN_EMAILS").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean); },
-  get payuEnv() { return env("PAYU_ENVIRONMENT", "test") === "live" ? "live" : "test"; },
+  get payuEnv() {
+    const mode = env("PAYU_ENVIRONMENT", "test").trim().toLowerCase();
+    return mode === "live" || mode === "production" ? "live" : "test";
+  },
 };
 
 export const DEFAULT_PRICING = {
