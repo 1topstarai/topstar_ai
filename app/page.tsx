@@ -14,7 +14,9 @@ function Brand() {
 
 export default function Home() {
   return (
-    <main className="site-shell">
+    <>
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <main id="main-content" tabIndex={-1} className="site-shell">
       <header className="top-nav">
         <Brand />
         <nav className="nav-links" aria-label="Main navigation">
@@ -86,5 +88,6 @@ export default function Home() {
 
       <footer className="site-footer"><Brand /><span>Make your next move count.</span><div><Link href="/privacy">Privacy</Link><Link href="/connect">Connect to ChatGPT</Link><Link href="/auth/login?role=employer">For employers</Link></div><small>© {new Date().getFullYear()} topstar.ai</small></footer>
     </main>
+    </>
   );
 }
