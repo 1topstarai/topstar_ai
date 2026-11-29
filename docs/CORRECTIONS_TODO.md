@@ -143,6 +143,32 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 - After sign-in, the user reaches the intended plan's secure checkout flow, not an unrelated Connect page.
 - Checkout amount and plan are determined and validated server-side, and no payment is activated until PayU's verified callback confirms success.
 
+## 8. Audit all product journeys and identify/build missing pages
+
+- [ ] Inventory every page and route that exists in the application, including public pages, authenticated Fresher pages, Employer pages, Admin pages, payment pages, OAuth/ChatGPT connection pages, and error/empty states.
+- [ ] Inventory every visible navigation item, button, CTA, form submission, and deep link; verify each leads to an existing page or a working action.
+- [ ] Map the complete user journeys for a visitor, new Fresher, returning Fresher, new Employer, returning Employer, and Admin. Include sign-up, email confirmation, sign-in, sign-out, password recovery, profile completion, Explore/job discovery, resume creation/export, employer onboarding, job posting/management, candidate discovery, subscription/renewal, payment success/failure/cancel/return, refunds, and ChatGPT/MCP connection.
+- [ ] Identify promised features or navigation destinations that have no corresponding page, are placeholders, are inaccessible after sign-in, or end at a dead end.
+- [ ] Create a gap list with the missing page/flow, intended user/role, entry point, required data/actions, access rules, and priority.
+- [ ] Build the missing pages and connect them to navigation and the relevant backend actions; do not add decorative links or buttons that do not work.
+- [ ] Ensure each role sees only its permitted pages and actions; protect all server actions and APIs independently of page visibility.
+- [ ] Add loading, empty, validation, success, failure, and unauthorized states for important journeys.
+- [ ] Test each complete journey from its entry point to its intended outcome on desktop and mobile, including direct URL access and refresh.
+- [ ] Update this checklist with the actual discovered route/page gaps and mark items complete only after implementation and verification.
+
+### Confirmed concern
+
+- The user reports that several pages appear to be missing and has asked for the other product flows to be checked, not just the payment flow.
+- The current review has already found that pricing currently sends users to account creation, but the live sign-up flow defaults to `/connect` rather than resuming the selected checkout plan.
+- The user also reported that no Fresher profile/dashboard was available in the live app; a profile page has been added to the unmerged corrections branch, not yet deployed.
+
+### Acceptance criteria
+
+- Every visible navigation item and CTA has a working destination/action.
+- Each supported role has a complete, discoverable journey for the features advertised to that role.
+- No page is marked complete merely because a route exists; its data, permissions, actions, and error states are verified.
+- A written, prioritized list of missing pages is included in this PR and each agreed gap is either implemented or explicitly documented with a reason and follow-up.
+
 ## Implementation status for consolidated pull request
 
 The requested code changes are included in the consolidated branch:
