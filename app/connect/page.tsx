@@ -4,12 +4,47 @@ import { currentUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Connect to ChatGPT · topstar.ai" };
 
+const platforms = [
+  { name: "Topstar AI", focus: "Career + hiring" },
+  { name: "LinkedIn", focus: "Networking + jobs" },
+  { name: "Naukri", focus: "Recruitment" },
+  { name: "Indeed", focus: "Job search" },
+  { name: "Internshala", focus: "Internships" },
+  { name: "Coursera", focus: "Online learning" },
+  { name: "Udemy", focus: "Online learning" },
+  { name: "edX", focus: "Online learning" },
+  { name: "Udacity", focus: "Tech education" },
+  { name: "SWAYAM", focus: "Online learning" },
+];
+
+const comparison = [
+  { feature: "Job search & discovery", values: ["yes", "yes", "yes", "yes", "yes", "some", "some", "some", "some", "some"] },
+  { feature: "Fresher / entry-level focus", values: ["yes", "some", "yes", "some", "yes", "some", "some", "some", "some", "some"] },
+  { feature: "Internship discovery", values: ["some", "some", "some", "some", "yes", "no", "no", "no", "no", "no"] },
+  { feature: "Employer recruitment tools", values: ["yes", "yes", "yes", "yes", "yes", "no", "no", "no", "no", "no"] },
+  { feature: "Professional profile", values: ["yes", "yes", "yes", "some", "yes", "some", "some", "some", "some", "some"] },
+  { feature: "Resume support", values: ["yes", "some", "yes", "yes", "yes", "some", "some", "some", "some", "some"] },
+  { feature: "Online courses", values: ["some", "yes", "some", "some", "yes", "yes", "yes", "yes", "yes", "yes"] },
+  { feature: "University-backed learning", values: ["no", "no", "no", "no", "no", "yes", "no", "yes", "some", "yes"] },
+  { feature: "Professional certificates", values: ["some", "some", "some", "some", "some", "yes", "some", "yes", "yes", "some"] },
+  { feature: "Technology & coding education", values: ["some", "some", "some", "some", "some", "yes", "yes", "yes", "yes", "yes"] },
+  { feature: "Career development resources", values: ["yes", "yes", "some", "some", "yes", "yes", "some", "yes", "yes", "yes"] },
+  { feature: "AI-assisted career workflows", values: ["yes", "some", "some", "some", "some", "some", "some", "some", "some", "some"] },
+  { feature: "ChatGPT integration", values: ["yes", "no", "no", "no", "no", "no", "no", "no", "no", "no"] },
+];
+
+function CapabilityMark({ value }: { value: string }) {
+  if (value === "yes") return <span className="comparison-mark comparison-yes" aria-label="Core offering">✓</span>;
+  if (value === "some") return <span className="comparison-mark comparison-some" aria-label="Supporting or limited offering">◐</span>;
+  return <span className="comparison-mark comparison-no" aria-label="Not a core offering">—</span>;
+}
+
 export default async function Connect() {
   const user = await currentUser();
   const base = config.appUrl.replace(/\/$/, "");
   const endpoints = [
-    ["Fresher", `${base}/api/mcp/fresher`],
-    ["Employer", `${base}/api/mcp/employer`],
+    ["Fresher", base + "/api/mcp/fresher"],
+    ["Employer", base + "/api/mcp/employer"],
   ];
   const steps = [
     ["Create your account", "Sign up on topstar.ai and choose whether you are joining as a fresher or an employer."],
@@ -25,6 +60,30 @@ export default async function Connect() {
       <section className="page-panel" style={{ marginTop: 16 }}>
         <div className="page-panel-head"><div><h2>MCP connection endpoints</h2><p>Use the endpoint appropriate to your account role.</p></div></div>
         <div className="page-endpoints">{endpoints.map(([label, url]) => <div className="page-endpoint" key={label}><span>{label}</span><code>{url}</code></div>)}</div>
+      </section>
+      <section className="comparison-section" aria-labelledby="comparison-heading">
+        <div className="comparison-intro">
+          <div className="page-kicker">CAREER · LEARNING · PROFESSIONAL GROWTH</div>
+          <h2 id="comparison-heading">Topstar AI vs other career & learning platforms</h2>
+          <p>Compare platforms by their main capabilities. Some specialize in jobs and recruitment; others focus on online education and professional skills.</p>
+        </div>
+        <div className="comparison-legend" aria-label="Comparison legend">
+          <span><CapabilityMark value="yes" /> Core offering</span>
+          <span><CapabilityMark value="some" /> Supporting or limited offering</span>
+          <span><CapabilityMark value="no" /> Not a core offering</span>
+        </div>
+        <div className="comparison-table-wrap" role="region" aria-label="Scrollable platform feature comparison" tabIndex={0}>
+          <table className="comparison-table">
+            <thead><tr><th scope="col">Capabilities</th>{platforms.map((platform) => <th scope="col" key={platform.name}><span>{platform.name}</span><small>{platform.focus}</small></th>)}</tr></thead>
+            <tbody>{comparison.map((row) => <tr key={row.feature}><th scope="row">{row.feature}</th>{row.values.map((value, index) => <td key={platforms[index].name}><CapabilityMark value={value} /></td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        <p className="comparison-footnote">Indicative, high-level comparison of core and supporting capabilities, not an exhaustive feature audit. Offerings vary by country, subscription and product updates. A dash means the capability is not a core focus, not necessarily that no related feature exists. Check each provider for current features and terms.</p>
+        <div className="comparison-cta">
+          <strong>Learn. Prepare. Connect. Grow.</strong>
+          <p>Explore Topstar AI’s supported career and hiring workflows for Freshers and Employers.</p>
+          <div><Link href="/pricing" className="page-back">View plans ↗</Link><Link href="/auth/login?role=fresher" className="page-back">Join as a Fresher ↗</Link><Link href="/auth/login?role=employer" className="page-back">Join as an Employer ↗</Link></div>
+        </div>
       </section>
       <p className="page-note" style={{ marginTop: 18 }}>Adding a custom app in ChatGPT may require developer mode or a published app. Follow <code>docs/CHATGPT_APP_SETUP.md</code> for the current setup instructions.</p>
     </main>
