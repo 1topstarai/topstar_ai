@@ -204,7 +204,23 @@ V.plans=function(d){return (d.plans||[]).map(function(p){return el('div',{class:
 function pay(d){return [el('h2',{text:'Secure checkout on PayU'}),el('p',{text:'USD '+d.amount_usd}),el('p',{class:'sub',text:'Access activates only after PayU confirms the payment to our server. Returning to this page does not activate anything.'}),
  el('button',{class:'primary',text:'Open PayU checkout',onclick:function(){var o=window.openai;if(o&&o.openExternal)o.openExternal({href:d.checkout_url});else rpc('ui/open-link',{url:d.checkout_url})}})]}
 V.pay_fresher=pay;V.pay_employer=pay;
-V.privacy=function(d){return [el('h1',{text:'Privacy'})].concat(kv(d.settings)).concat([el('p',{class:'sub',text:d.explanation||''})])};
+V.privacy=function(d){
+ var s=d.settings||{},out=[el('h1',{text:'Privacy and visibility'}),el('p',{class:'sub',text:'Your profile starts private. You control anonymous discovery and each category of information employers can see.'})];
+ var card=el('section',{class:'card'}),level=el('select',{'aria-label':'Profile visibility'});
+ [['private','Private — hidden from employer discovery'],['discoverable','Discoverable — anonymous profile only']].forEach(function(v){var o=el('option',{value:v[0],text:v[1]});level.appendChild(o)});level.value=s.level||'private';
+ card.appendChild(el('h2',{text:'Who can discover you?'}));card.appendChild(level);
+ card.appendChild(el('p',{class:'notice',text:'Private means employers cannot find your profile. Discoverable shows only a pseudonymous profile and the specific categories you enable below. Applying to a job does not reveal your identity.'}));
+ var fields=[['show_location','General location'],['show_education_category','Education category'],['show_score','Learning-path score'],['show_github_evidence','Approved GitHub project evidence'],['show_availability','Availability']];
+ var checks={};
+ fields.forEach(function(f){var input=el('input',{type:'checkbox'});input.checked=!!s[f[0]];checks[f[0]]=input;card.appendChild(el('label',{class:'check-field'},[input,el('span',{text:f[1]})]))});
+ var role=el('input',{type:'text',placeholder:'Preferred job role (optional)','aria-label':'Preferred job role',maxlength:'120',value:s.preferred_role||''});card.appendChild(el('label',{class:'field-label',text:'Preferred role'}));card.appendChild(role);
+ card.appendChild(el('p',{class:'meta-line',text:'Your name, email, phone, exact address, resume and private documents are never part of anonymous discovery. Direct sharing requires a separate employer-specific approval.'}));
+ var save=el('button',{class:'primary',text:'Save privacy settings'});save.onclick=function(){var args={level:level.value,preferred_role:role.value.trim()};fields.forEach(function(f){args[f[0]]=checks[f[0]].checked});if(level.value==='private'&&!confirm('Switch to Private? Employers will no longer discover your anonymous profile.'))return;save.disabled=true;call('update_privacy_settings',args).then(function(){return call('get_privacy_settings',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){save.disabled=false;card.appendChild(el('p',{class:'err',text:'Settings could not be saved. Your previous settings remain in effect.'}))})};
+ card.appendChild(el('div',{class:'card-actions'},[save]));out.push(card);
+ out.push(el('div',{class:'card-actions'},[el('button',{text:'Review employer sharing requests',onclick:function(){call('get_employer_share_requests',{}).then(function(x){render(x.structuredContent||x)})}}),el('button',{text:'View access history',onclick:function(){call('get_candidate_access_history',{}).then(function(x){render(x.structuredContent||x)})}})]));
+ out.push(el('p',{class:'notice',text:d.explanation||'You can switch back to Private at any time. Revoking consent blocks future access, but cannot erase information an employer already viewed or copied.'}));
+ return out;
+};
 V.profile=function(d){
  var p=d.profile||{},fields=[
   ['age','Age','number'],['gender','Gender (optional)','text'],['country','Country','text'],['city','City / location','text'],
@@ -223,30 +239,35 @@ V.profile=function(d){
  return [form];
 };
 V.share_requests=function(d){
- var reqs=d.requests||[];
- if(!reqs.length)return [el('h1',{text:'Sharing requests'}),empty('No employer requests. Your information is not being shared.')];
- return [el('h1',{text:'Sharing requests'}),el('p',{class:'sub',text:'Review each employer, stated purpose and requested field. Nothing is shared until you approve it.'})].concat(reqs.map(function(r){
-  var card=el('section',{class:'card'});
-  card.appendChild(el('div',{class:'card-head'},[el('div',null,[el('h2',{text:r.employer+(r.company?' · '+r.company:'')}),el('p',{class:'meta-line',text:(r.employer_verified?'Verified employer':'Verification not confirmed')+' · Expires '+String(r.expires_at||'').slice(0,10)})]),pill(r.status,r.status==='pending'?'warn':'muted')]));
+ var reqs=d.requests||[],out=[el('h1',{text:'Employer sharing requests'}),el('p',{class:'sub',text:'Each request is tied to a specific employer and purpose. No information is shared until you approve selected fields.'})];
+ if(!reqs.length){out.push(empty('No employer requests. Your direct-sharing information is not being shared.'));return out}
+ reqs.forEach(function(r){
+  var card=el('section',{class:'card'}),status=r.status||'unknown';
+  card.appendChild(el('div',{class:'card-head'},[el('div',null,[el('h2',{text:r.employer+(r.company?' · '+r.company:'')}),el('p',{class:'meta-line',text:(r.employer_verified?'Verified employer':'Employer verification not confirmed')+(r.job?' · Job: '+r.job:'')})]),pill(status,status==='pending'?'warn':status==='revoked'?'warn':'muted')]));
   card.appendChild(el('p',{text:'Reason: '+(r.reason||'Not provided')}));
   card.appendChild(el('p',{text:'Purpose: '+(r.purpose||'Not provided')}));
-  if(r.status==='pending'){
-   card.appendChild(el('p',{class:'field-label',text:'Choose exactly what you approve to share'}));
+  card.appendChild(el('p',{class:'meta-line',text:'Requested '+(r.created_at||'date unavailable')+' · Expires '+(r.expires_at||'date unavailable')}));
+  if(status==='pending'){
+   card.appendChild(el('p',{class:'field-label',text:'Select only the fields you are comfortable sharing'}));
    var selected=[],checks=el('div');
    (r.requested_fields||[]).forEach(function(field){var input=el('input',{type:'checkbox',value:field});input.onchange=function(){if(input.checked){if(selected.indexOf(field)<0)selected.push(field)}else selected=selected.filter(function(x){return x!==field})};checks.appendChild(el('label',{class:'check-field'},[input,el('span',{text:field.replace(/_/g,' ')})]))});
    card.appendChild(checks);
-   card.appendChild(el('p',{class:'notice',text:'No fields are pre-selected. Approval applies only to this employer and this stated purpose.'}));
-   var approve=el('button',{class:'primary',text:'Approve selected fields'});
-   approve.onclick=function(){if(!selected.length){card.appendChild(el('p',{class:'err',text:'Select at least one field, or reject the request.'}));return}approve.disabled=true;call('approve_employer_share_request',{request_id:r.request_id,approved_fields:selected.slice()}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){approve.disabled=false;card.appendChild(el('p',{class:'err',text:'Approval failed. No fields were confirmed as shared.'}))})};
-   var reject=el('button',{class:'danger',text:'Reject request'});
-   reject.onclick=function(){reject.disabled=true;call('reject_employer_share_request',{request_id:r.request_id,block_employer:false}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){reject.disabled=false;card.appendChild(el('p',{class:'err',text:'Could not reject this request.'}))})};
-   card.appendChild(el('div',{class:'card-actions'},[approve,reject]));
-  }else if(r.status==='approved'||r.status==='active'){
+   var expiry=el('select',{'aria-label':'Consent duration'});[['7','7 days'],['30','30 days'],['60','60 days'],['90','90 days']].forEach(function(v){expiry.appendChild(el('option',{value:v[0],text:v[1]}))});expiry.value='30';
+   card.appendChild(el('label',{class:'field-label',text:'If approved, consent duration'}));card.appendChild(expiry);
+   card.appendChild(el('p',{class:'notice',text:'Nothing is pre-selected. Approval applies only to this employer, this purpose and the fields you choose. You can revoke it later.'}));
+   var configure=el('button',{text:'Save a narrower request'});configure.onclick=function(){if(!selected.length){card.appendChild(el('p',{class:'err',text:'Select at least one field to narrow the request.'}));return}configure.disabled=true;call('configure_employer_share_request',{request_id:r.request_id,fields:selected.slice(),expires_in_days:Number(expiry.value)}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){configure.disabled=false;card.appendChild(el('p',{class:'err',text:'Could not narrow the request.'}))})};
+   var approve=el('button',{class:'primary',text:'Approve selected fields'});approve.onclick=function(){if(!selected.length){card.appendChild(el('p',{class:'err',text:'Select at least one field, or reject the request.'}));return}if(!confirm('Approve only '+selected.length+' selected field(s) for this employer and purpose?'))return;approve.disabled=true;call('approve_employer_share_request',{request_id:r.request_id,approved_fields:selected.slice(),expires_in_days:Number(expiry.value)}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){approve.disabled=false;card.appendChild(el('p',{class:'err',text:'Approval failed. No fields were confirmed as shared.'}))})};
+   var block=el('input',{type:'checkbox'}),reject=el('button',{class:'danger',text:'Reject request'});card.appendChild(el('label',{class:'check-field'},[block,el('span',{text:'Also block future requests from this employer'})]));
+   reject.onclick=function(){reject.disabled=true;call('reject_employer_share_request',{request_id:r.request_id,block_employer:block.checked}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){reject.disabled=false;card.appendChild(el('p',{class:'err',text:'Could not reject this request.'}))})};
+   card.appendChild(el('div',{class:'card-actions'},[configure,approve,reject]));
+  }else{
    card.appendChild(el('p',{class:'meta-line',text:'Approved fields: '+((r.approved_fields||[]).join(', ')||'None')}));
-   card.appendChild(runAction('revoke_employer_consent',{request_id:r.request_id,reason:'Revoked by candidate in ChatGPT'},'Revoke access','danger'));
-  }else card.appendChild(el('p',{class:'meta-line',text:'Approved fields: '+((r.approved_fields||[]).join(', ')||'None')}));
-  return card;
- }));
+   if(status==='approved'||status==='active')card.appendChild(el('div',{class:'card-actions'},[el('button',{class:'danger',text:'Revoke this employer’s access',onclick:function(){if(!confirm('Revoke this employer’s future access to the approved fields? Previously viewed or copied information cannot be erased.'))return;call('revoke_employer_consent',{request_id:r.request_id,reason:'Revoked by candidate in ChatGPT'}).then(function(){return call('get_employer_share_requests',{})}).then(function(x){render(x.structuredContent||x)}).catch(function(){card.appendChild(el('p',{class:'err',text:'Revocation failed. Please retry.'}))})}})]));
+   if(status==='revoked')card.appendChild(el('p',{class:'notice',text:'Future access is blocked. Previously viewed or copied information cannot be remotely erased.'}));
+  }
+  out.push(card);
+ });
+ return out;
 };
 V.candidates=function(d){
  var list=d.candidates||[];
@@ -328,7 +349,13 @@ V.progress=function(d){var paths=d.paths||[];return [el('h1',{text:'Learning pro
 V.application=function(d){return [el('h1',{text:'Application update'}),el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:'Application '+(d.status||'received')}),pill(d.status||'submitted')]),d.note?el('p',{text:d.note}):el('p',{class:'notice',text:'Your identity remains pseudonymous unless you separately approve a sharing request.'}),d.apply_at?el('p',{class:'meta-line',text:'Employer application instructions: '+d.apply_at}):null])]};
 V.saved=function(d){return [el('h1',{text:'Saved job'}),el('p',{class:'notice',text:d.saved?'This job is saved to your private shortlist.':'No change was made.'})]};
 V.score_evidence=function(d){var items=d.evidence||[];return [el('h1',{text:'Score evidence'}),items.length?items.map(function(v){return el('section',{class:'card'},kv(v))}):empty('No score evidence is available yet.') ]};
-V.access_history=function(d){var items=d.history||[];return [el('h1',{text:'Employer access history'}),items.length?items.slice().reverse().map(function(v){return el('section',{class:'card'},[el('div',{class:'card-head'},[el('h2',{text:v.kind||'Access event'}),pill(v.allowed?'Allowed':'Denied',v.allowed?'':'warn')]),el('p',{class:'meta-line',text:String(v.at||'')+' · '+((v.fields||[]).join(', ')||'No fields recorded')})])}):empty('No employer access events recorded.') ]};
+V.access_history=function(d){
+ var items=d.history||[],out=[el('h1',{text:'Employer access history'}),el('p',{class:'sub',text:'A record of employer access attempts to your information, including allowed and denied requests.'})];
+ if(!items.length)out.push(empty('No employer access events have been recorded.'));
+ items.slice().reverse().forEach(function(v){var card=el('section',{class:'card'});card.appendChild(el('div',{class:'card-head'},[el('h2',{text:String(v.kind||'Access event').replace(/_/g,' ')}),pill(v.allowed?'Allowed':'Denied',v.allowed?'':'warn')]));card.appendChild(el('p',{class:'meta-line',text:'When: '+(v.at||'Timestamp unavailable')}));if(v.employer_id)card.appendChild(el('p',{class:'meta-line',text:'Employer reference: '+v.employer_id}));card.appendChild(el('p',{text:'Fields: '+((v.fields||[]).join(', ')||'No fields disclosed')}));if(!v.allowed)card.appendChild(el('p',{class:'notice',text:'This access attempt was denied. Your protected information was not disclosed through this request.'}));out.push(card)});
+ out.push(el('p',{class:'notice',text:'Revoking consent blocks future application access. It cannot delete information that an employer already viewed or copied.'}));
+ return out;
+};
 function generic(d){var o=Object.assign({},d);delete o.view;return [el('div',{class:'card'},kv(o))]}
 function render(d){root.textContent='';if(!d){root.appendChild(V.home({examples:['I am a BCom graduate looking for finance jobs in Chennai.','I know Python but have no work experience.','I want to become a data analyst.','Find entry-level software developer jobs.','Help me prepare for a customer support role.']}));return}
  if(d.error){root.appendChild(el('p',{class:'err',text:d.message||d.error}));return}
