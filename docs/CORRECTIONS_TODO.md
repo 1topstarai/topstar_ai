@@ -38,3 +38,20 @@ This item is based on the observed Connect to ChatGPT page at `https://www.topst
 
 - Users see **topstar.ai** consistently as the product name, not **EVERYTHING CAREERS**.
 - No unintended legacy branding remains in user-facing product surfaces.
+
+## 3. Remove unnecessary MCP endpoint details from the Connect to ChatGPT page
+
+- [ ] Remove the **MCP connection endpoints** panel from the `/connect` page, including the Fresher, Employer, and Admin endpoint URL rows.
+- [ ] Remove the **“Admin endpoint is restricted”** callout and its explanatory text from this page.
+- [ ] Keep the useful high-level ChatGPT connection guidance, but do not expose technical endpoint URLs or admin-only implementation details on this general setup page.
+- [ ] Verify the page remains clear and useful after the panel is removed, with no broken layout or references to the removed section.
+
+### Confirmed location
+
+- `app/connect/page.tsx` renders the `MCP connection endpoints` panel, all three endpoint rows, and the `Admin endpoint is restricted` callout.
+- Screenshot provided on 2026-11-29 confirms the admin endpoint row and restriction callout appear on the Connect to ChatGPT page.
+
+### Acceptance criteria
+
+- The Connect to ChatGPT page no longer displays MCP endpoint URLs or the admin restriction callout.
+- The page retains only the user-facing setup information needed to connect the product to ChatGPT.
