@@ -49,7 +49,7 @@ function Form() {
       window.location.href = checkoutData.checkout_url;
       return;
     }
-    const next = sp.get("next") ?? "/connect";
+    const next = sp.get("next") ?? "/dashboard";
     window.location.href = next.startsWith("/") && !next.startsWith("//") ? next : "/connect";
   }
 
